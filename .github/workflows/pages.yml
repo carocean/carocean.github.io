@@ -53,6 +53,7 @@ jobs:
           python3 -c 'import xml.etree.ElementTree as E; r=E.parse("_site/sitemap.xml").getroot(); ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9","h":"http://www.w3.org/1999/xhtml"}; u=r.findall("s:url",ns); assert len(u)==len({x.find("s:loc",ns).text for x in u}); assert len(u[0].findall("h:link",ns))==3 and len(u[1].findall("h:link",ns))==3'
           for home in _site/index.html _site/zh/index.html; do
             grep -F 'class="research-figure"' "$home"
+            python3 -c 'import sys; s=open(sys.argv[1]).read(); ids=["research","theory","engineering","evidence","philosophy","about","publications"]; p=[s.index(chr(105)+chr(100)+chr(61)+chr(34)+x+chr(34)) for x in ids]; assert p==sorted(p)' "$home"
             grep -F 'id="philosophy"' "$home"
             test "$(grep -o 'class="philosophy-theme"' "$home" | wc -l)" -eq 4
             grep -F 'id="research"' "$home"
