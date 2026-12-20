@@ -38,7 +38,7 @@ jobs:
           test -s _site/zh/index.html
           test -s _site/zh/contents.html
           test -s _site/sitemap.xml
-          test -s _site/research-v8.css
+          test -s _site/research-v9.css
           test -s _site/images/website/observer-field.webp
           grep -F '自显论官网' _site/zh/index.html >/dev/null
           grep -F 'Official Research Website' _site/index.html >/dev/null
