@@ -48,6 +48,9 @@ jobs:
           grep -F 'data-share' _site/en/index.html >/dev/null
           test -s _site/research-v11.css
           test -s _site/images/website/observer-field.webp
+          grep -F '五类用例均判0，对照判1' _site/zh/index.html >/dev/null
+          grep -F 'classify five specific pseudo-substitute cases as 0' _site/index.html >/dev/null
+          if grep -F '并非宣称已经实现自显性' _site/zh/index.html; then exit 1; fi
           grep -F '自显论官网' _site/zh/index.html >/dev/null
           grep -F 'Official Research Website' _site/index.html >/dev/null
           python3 -c 'import xml.etree.ElementTree as E; r=E.parse("_site/sitemap.xml").getroot(); ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9","h":"http://www.w3.org/1999/xhtml"}; u=r.findall("s:url",ns); assert len(u)==len({x.find("s:loc",ns).text for x in u}); assert len(u[0].findall("h:link",ns))==3 and len(u[1].findall("h:link",ns))==3'
