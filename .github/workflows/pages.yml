@@ -46,7 +46,7 @@ jobs:
           grep -F 'data-share' _site/index.html >/dev/null
           grep -F 'data-share' _site/zh/index.html >/dev/null
           grep -F 'data-share' _site/en/index.html >/dev/null
-          test -s _site/research-v11.css
+          test -s _site/research-v12.css
           test -s _site/images/website/observer-field.webp
           grep -F '三值判定可计算，五类伪替代物用例均判0，对照判1，构造程序可执行。' _site/zh/index.html >/dev/null
           grep -F 'all five pseudo-substitute test cases returned 0' _site/index.html >/dev/null
@@ -59,8 +59,10 @@ jobs:
           python3 -c 'import xml.etree.ElementTree as E; r=E.parse("_site/sitemap.xml").getroot(); ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9","h":"http://www.w3.org/1999/xhtml"}; u=r.findall("s:url",ns); assert len(u)==len({x.find("s:loc",ns).text for x in u}); assert len(u[0].findall("h:link",ns))==3 and len(u[1].findall("h:link",ns))==3'
           for home in _site/index.html _site/zh/index.html; do
             grep -F 'class="research-figure"' "$home"
-            python3 -c 'import sys; s=open(sys.argv[1]).read(); ids=["research","theory","engineering","evidence","philosophy","about","publications"]; p=[s.index(chr(105)+chr(100)+chr(61)+chr(34)+x+chr(34)) for x in ids]; assert p==sorted(p)' "$home"
+            python3 -c 'import sys; s=open(sys.argv[1]).read(); ids=["vision","findings","research","theory","engineering","roadmap","software","evidence","philosophy","about","publications","updates"]; p=[s.index(chr(105)+chr(100)+chr(61)+chr(34)+x+chr(34)) for x in ids]; assert p==sorted(p)' "$home"
             grep -F 'id="philosophy"' "$home"
+            test "$(grep -o 'class="findings-grid"' "$home" | wc -l)" -eq 1
+            grep -F 'cj.studio.osm.dnet' "$home" >/dev/null
             test "$(grep -o 'class="philosophy-theme"' "$home" | wc -l)" -eq 4
             grep -F 'id="research"' "$home"
             grep -F 'id="evidence"' "$home"
