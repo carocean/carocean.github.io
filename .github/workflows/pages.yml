@@ -44,7 +44,7 @@ jobs:
           grep -F 'data-share' _site/index.html >/dev/null
           grep -F 'data-share' _site/zh/index.html >/dev/null
           grep -F 'data-share' _site/en/index.html >/dev/null
-          test -s _site/research-v9.css
+          test -s _site/research-v10.css
           test -s _site/images/website/observer-field.webp
           grep -F '自显论官网' _site/zh/index.html >/dev/null
           grep -F 'Official Research Website' _site/index.html >/dev/null
