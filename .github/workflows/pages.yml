@@ -46,8 +46,8 @@ jobs:
           grep -F 'data-share' _site/index.html >/dev/null
           grep -F 'data-share' _site/zh/index.html >/dev/null
           grep -F 'data-share' _site/en/index.html >/dev/null
-          test -s _site/research-v14.css
-          grep -F '.home #evidence{background:#eef1f0;color:#24383c}' _site/research-v14.css >/dev/null
+          test -s _site/research-v15.css
+          grep -F '.home #evidence{background:#eef1f0;color:#24383c}' _site/research-v15.css >/dev/null
           test -s _site/images/website/observer-field.webp
           grep -F '三值判定可计算，五类伪替代物用例均判0，对照判1，构造程序可执行。' _site/zh/index.html >/dev/null
           grep -F 'all five pseudo-substitute test cases returned 0' _site/index.html >/dev/null
@@ -65,12 +65,23 @@ jobs:
             test "$(grep -o 'class="findings-grid"' "$home" | wc -l)" -eq 1
             grep -F 'cj.studio.osm.dnet' "$home" >/dev/null
             grep -F 'id="news-2026-12-20-cjm3"' "$home" >/dev/null
-            grep -F 'href="#news-2026-12-20-cjm3"' "$home" >/dev/null
+            grep -F 'news/2026-12-20-cjm3.html' "$home" >/dev/null
+            grep -F 'research-theory.html' "$home" >/dev/null
+            grep -F 'research-engineering.html' "$home" >/dev/null
+            grep -F 'news.html' "$home" >/dev/null
             test "$(grep -o 'class="philosophy-theme"' "$home" | wc -l)" -eq 4
             grep -F 'id="research"' "$home"
             grep -F 'id="evidence"' "$home"
             grep -F 'id="engineering"' "$home"
           done
+          for p in research-theory.html research-engineering.html news.html news/2026-12-20-cjm3.html; do
+            test -s "_site/$p"
+            test -s "_site/zh/$p"
+            grep -F "https://carocean.github.io/$p" _site/sitemap.xml >/dev/null
+            grep -F "https://carocean.github.io/zh/$p" _site/sitemap.xml >/dev/null
+          done
+          grep -F '"@type": "NewsArticle"' _site/news/2026-12-20-cjm3.html >/dev/null
+          grep -F '"@type": "NewsArticle"' _site/zh/news/2026-12-20-cjm3.html >/dev/null
           test "$(grep -o 'class="section-entry"' _site/index.html | wc -l)" -eq 11
           test "$(grep -o 'class="section-entry"' _site/zh/index.html | wc -l)" -eq 11
           grep -F 'href="https://carocean.github.io/"' _site/index.html
