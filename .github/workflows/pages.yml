@@ -87,6 +87,7 @@ jobs:
           test "$(grep -o 'class="section-entry"' _site/zh/index.html | wc -l)" -eq 11
           grep -F 'href="https://carocean.github.io/"' _site/index.html
           python3 -c 'from pathlib import Path; import re; pages=list(Path("_site").rglob("*.html")); assert pages; assert all("https://philpeople.org/profiles/xiangbin-zhao" in re.search(r"<footer[^>]*>.*?</footer>",p.read_text(),re.S).group(0) for p in pages)'
+          python3 -c 'from pathlib import Path; import re; assert all("© Xiangbin Zhao · CJ · 赵向彬 ·" in re.search(r"<footer[^>]*>.*?</footer>",p.read_text(),re.S).group(0) for p in Path("_site").rglob("*.html"))'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
