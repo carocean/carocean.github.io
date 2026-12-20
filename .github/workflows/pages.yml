@@ -46,7 +46,7 @@ jobs:
           grep -F 'data-share' _site/index.html >/dev/null
           grep -F 'data-share' _site/zh/index.html >/dev/null
           grep -F 'data-share' _site/en/index.html >/dev/null
-          test -s _site/research-v12.css
+          test -s _site/research-v13.css
           test -s _site/images/website/observer-field.webp
           grep -F '三值判定可计算，五类伪替代物用例均判0，对照判1，构造程序可执行。' _site/zh/index.html >/dev/null
           grep -F 'all five pseudo-substitute test cases returned 0' _site/index.html >/dev/null
@@ -63,6 +63,8 @@ jobs:
             grep -F 'id="philosophy"' "$home"
             test "$(grep -o 'class="findings-grid"' "$home" | wc -l)" -eq 1
             grep -F 'cj.studio.osm.dnet' "$home" >/dev/null
+            grep -F 'id="news-2026-12-20-cjm3"' "$home" >/dev/null
+            grep -F 'href="#news-2026-12-20-cjm3"' "$home" >/dev/null
             test "$(grep -o 'class="philosophy-theme"' "$home" | wc -l)" -eq 4
             grep -F 'id="research"' "$home"
             grep -F 'id="evidence"' "$home"
