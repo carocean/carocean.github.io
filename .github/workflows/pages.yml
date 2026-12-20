@@ -38,6 +38,8 @@ jobs:
           test -s _site/zh/index.html
           test -s _site/zh/contents.html
           test -s _site/sitemap.xml
+          test "$(grep -o 'class="section-entry"' _site/index.html | wc -l)" -eq 11
+          test "$(grep -o 'class="section-entry"' _site/zh/index.html | wc -l)" -eq 11
           grep -F 'href="https://carocean.github.io/"' _site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
