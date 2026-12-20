@@ -39,7 +39,9 @@ jobs:
           test -s _site/zh/contents.html
           test -s _site/sitemap.xml
           test -s _site/share-v1.js
-          test -s _site/share-v2.css
+          test -s _site/share-v3.css
+          test -s _site/third-party-licenses/lucide.txt
+          grep -F 'stroke-linecap="round"' _site/index.html >/dev/null
           test -s _site/images/website/observer-field-share.jpg
           grep -F 'data-share' _site/index.html >/dev/null
           grep -F 'data-share' _site/zh/index.html >/dev/null
