@@ -46,7 +46,8 @@ jobs:
           grep -F 'data-share' _site/index.html >/dev/null
           grep -F 'data-share' _site/zh/index.html >/dev/null
           grep -F 'data-share' _site/en/index.html >/dev/null
-          test -s _site/research-v13.css
+          test -s _site/research-v14.css
+          grep -F '.home #evidence{background:#eef1f0;color:#24383c}' _site/research-v14.css >/dev/null
           test -s _site/images/website/observer-field.webp
           grep -F '三值判定可计算，五类伪替代物用例均判0，对照判1，构造程序可执行。' _site/zh/index.html >/dev/null
           grep -F 'all five pseudo-substitute test cases returned 0' _site/index.html >/dev/null
