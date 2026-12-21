@@ -17,3 +17,5 @@ The v1.11 research article and its progress snapshot include the corrected compe
 The public roadmap now distinguishes the micro-core milestone from subsequent field growth. Inner observation follows observation-domain growth in the micro-core stage.
 
 The home roadmap now uses the same five milestone definitions as the research-news progress tree and highlights the current micro-core stage.
+
+The engineering introduction presents the Self-Manifestation Lighting Project and its five-stage growth pathway on both the homepage and the engineering topic page.
