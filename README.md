@@ -10,4 +10,4 @@ Latest research update: [cjm3 v1.11](https://carocean.github.io/news/2026-12-20-
 
 Each bilingual research-news article includes a dated five-stage tree of **Project Ignition progress** (点亮工程进度) snapshot: theoretical foundations, field substrate, micro-core, field growth and superhuman stage.
 
-The progress tree uses a versioned stylesheet for consistent, single-column tree rendering on mobile and desktop.
+The dated public roadmap content is preserved. The progress tree uses a versioned stylesheet for consistent, single-column tree rendering on mobile and desktop.
