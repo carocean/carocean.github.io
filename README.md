@@ -8,4 +8,4 @@ The website presents the research project’s theory, formal framework, engineer
 
 Latest research update: [cjm3 v1.11](https://carocean.github.io/news/2026-12-20-cjm3-v111.html) · [科研动态（中文）](https://carocean.github.io/zh/news/2026-12-20-cjm3-v111.html).
 
-Research news includes dated engineering progress snapshots for each reported version.
+Each bilingual research-news article includes a dated five-stage **Project Ignition progress** (点亮工程进度) snapshot: theoretical foundations, field substrate, micro-core, field growth and superhuman stage.
