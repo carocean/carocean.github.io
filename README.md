@@ -8,7 +8,7 @@ The website presents the research project’s theory, formal framework, engineer
 
 Latest research update: [cjm3 v1.11](https://carocean.github.io/news/2026-12-20-cjm3-v111.html) · [科研动态（中文）](https://carocean.github.io/zh/news/2026-12-20-cjm3-v111.html).
 
-Each bilingual research-news article includes a dated five-stage tree of **Project Ignition progress** (点亮工程进度) snapshot: theoretical foundations, field substrate, micro-core, field growth and superhuman stage.
+Each bilingual research-news article includes a dated five-stage tree of **Project Lighting progress** (点亮工程进度) snapshot: theoretical foundations, field substrate, micro-core, field growth and superhuman stage.
 
 The dated public roadmap uses an author-approved dashboard and single-column progress tree on mobile and desktop, with accessible progress labels.
 
