@@ -19,6 +19,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Checkout deployment checks
+        uses: actions/checkout@v4
+        with:
+          path: deployment
+          persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: carocean/cj.studio.self-manifestation
@@ -64,8 +69,6 @@ jobs:
             grep -F 'id="philosophy"' "$home"
             test "$(grep -o 'class="findings-grid"' "$home" | wc -l)" -eq 1
             grep -F 'cj.studio.osm.dnet' "$home" >/dev/null
-            grep -F 'id="news-2026-12-20-cjm3"' "$home" >/dev/null
-            grep -F 'news/2026-12-20-cjm3.html' "$home" >/dev/null
             grep -F 'research-theory.html' "$home" >/dev/null
             grep -F 'research-engineering.html' "$home" >/dev/null
             grep -F 'news.html' "$home" >/dev/null
@@ -74,15 +77,13 @@ jobs:
             grep -F 'id="evidence"' "$home"
             grep -F 'id="engineering"' "$home"
           done
-          for p in research-theory.html research-engineering.html news.html news/2026-12-20-cjm3.html; do
+          for p in research-theory.html research-engineering.html news.html; do
             test -s "_site/$p"
             test -s "_site/zh/$p"
             grep -F "https://carocean.github.io/$p" _site/sitemap.xml >/dev/null
             grep -F "https://carocean.github.io/zh/$p" _site/sitemap.xml >/dev/null
           done
-          grep -F '"@type": "NewsArticle"' _site/news/2026-12-20-cjm3.html >/dev/null
-          grep -F '"@type": "NewsArticle"' _site/zh/news/2026-12-20-cjm3.html >/dev/null
-          grep -F 'class="news-headline-clause">观界实现跨维成物' _site/zh/news/2026-12-20-cjm3.html >/dev/null
+          python3 deployment/scripts/verify-news.py _site
           test "$(grep -o 'class="section-entry"' _site/index.html | wc -l)" -eq 11
           test "$(grep -o 'class="section-entry"' _site/zh/index.html | wc -l)" -eq 11
           grep -F 'href="https://carocean.github.io/"' _site/index.html

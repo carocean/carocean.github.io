@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Check the bilingual news output contract without pinning a date or headline."""
+import json
+import re
+import sys
+from datetime import date
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree
+
+BASE = 'https://carocean.github.io/'
+LANGUAGES = (('', 'en'), ('zh/', 'zh-CN'))
+NS = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def normal(text):
+    return ' '.join(text.split())
+
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__(convert_charrefs=True)
+        self.path = path
+        self.articles = []
+        self.links = []
+        self.canonicals = []
+        self.alternates = []
+        self.schemas = []
+        self.lang = None
+        self.article = None
+        self.capture = None
+        self.schema = None
+        self.feed(path.read_text(encoding='utf-8'))
+        self.close()
+
+    def handle_starttag(self, tag, pairs):
+        attrs = dict(pairs)
+        classes = set(attrs.get('class', '').split())
+        if tag == 'html':
+            self.lang = attrs.get('lang')
+        elif tag == 'link':
+            if attrs.get('rel') == 'canonical':
+                self.canonicals.append(attrs.get('href'))
+            elif attrs.get('rel') == 'alternate':
+                self.alternates.append((attrs.get('hreflang'), attrs.get('href')))
+        elif tag == 'script' and attrs.get('type') == 'application/ld+json':
+            self.schema = []
+        elif tag == 'article' and classes & {'news-preview', 'research-news'}:
+            self.article = {'kind': next(iter(classes & {'news-preview', 'research-news'})),
+                            'id': attrs.get('id'), 'dates': [], 'links': [],
+                            'headline': '', 'lead': ''}
+            self.articles.append(self.article)
+        elif tag == 'a' and 'href' in attrs:
+            self.links.append(attrs['href'])
+            if self.article is not None:
+                self.article['links'].append(attrs['href'])
+        if self.article is not None:
+            if tag == 'time':
+                self.article['dates'].append(attrs.get('datetime'))
+            elif tag in ('h1', 'h3'):
+                self.capture = (tag, 'headline')
+            elif tag == 'p' and ('news-lead' in classes or self.article['kind'] == 'news-preview'):
+                self.capture = (tag, 'lead')
+
+    def handle_data(self, data):
+        if self.schema is not None:
+            self.schema.append(data)
+        if self.article is not None and self.capture is not None:
+            self.article[self.capture[1]] += data
+
+    def handle_endtag(self, tag):
+        if tag == 'script' and self.schema is not None:
+            self.schemas.append(json.loads(''.join(self.schema)))
+            self.schema = None
+        if self.article is not None:
+            if self.capture is not None and tag == self.capture[0]:
+                self.capture = None
+            if tag == 'article':
+                self.article = None
+
+
+def page_metadata(page, prefix, path, lang, kind):
+    url = BASE + prefix + path
+    require(page.lang == lang, f'{page.path}: wrong HTML language')
+    require(page.canonicals == [url], f'{page.path}: wrong canonical URL')
+    require(sorted(page.alternates) == sorted(
+        [(language, BASE + p + path) for p, language in LANGUAGES]),
+        f'{page.path}: wrong bilingual hreflang links')
+    require(len(page.schemas) == 1 and isinstance(page.schemas[0], dict),
+            f'{page.path}: expected exactly one JSON-LD object')
+    schema = page.schemas[0]
+    require(schema.get('@context') == 'https://schema.org'
+            and schema.get('@type') == kind
+            and schema.get('url') == url and schema.get('inLanguage') == lang,
+            f'{page.path}: invalid {kind} metadata')
+    return schema
+
+
+def date_and_id(article, where):
+    identifier = article['id']
+    require(isinstance(identifier, str) and re.fullmatch(r'news-[A-Za-z0-9][A-Za-z0-9._-]*', identifier),
+            f'{where}: invalid news id: {identifier!r}')
+    dates = article['dates']
+    require(len(dates) == 1 and isinstance(dates[0], str), f'{where}: missing/duplicate date: {identifier}')
+    published = date.fromisoformat(dates[0])
+    require(published.isoformat() == dates[0], f'{where}: date must be YYYY-MM-DD: {identifier}')
+    require(normal(article['headline']) and normal(article['lead']),
+            f'{where}: empty headline or summary: {identifier}')
+    return identifier, published.isoformat()
+
+
+def detail_path(identifier):
+    return 'news/' + identifier.removeprefix('news-') + '.html'
+
+
+def verify(root):
+    sitemap = ElementTree.parse(root / 'sitemap.xml')
+    locations = [e.text for e in sitemap.findall('s:url/s:loc', NS)]
+    require(len(locations) == len(set(locations)), 'sitemap: duplicate URLs')
+    expected_news_urls = set()
+    bilingual_records = []
+    for prefix, lang in LANGUAGES:
+        archive_url = BASE + prefix + 'news.html'
+        home_url = BASE + prefix
+        archive = Page(root / prefix / 'news.html')
+        page_metadata(archive, prefix, 'news.html', lang, 'WebPage')
+        require(archive_url in locations, f'{archive.path}: archive missing from sitemap')
+        articles = archive.articles
+        require(articles and all(a['kind'] == 'news-preview' for a in articles),
+                f'{archive.path}: expected a nonempty news-preview archive')
+        records = [date_and_id(a, archive.path) for a in articles]
+        ids = [identifier for identifier, _ in records]
+        require(len(ids) == len(set(ids)), f'{archive.path}: duplicate news IDs')
+        require([d for _, d in records] == sorted((d for _, d in records), reverse=True),
+                f'{archive.path}: news must be ordered newest first')
+        bilingual_records.append(records)
+
+        home = Page(root / prefix / 'index.html')
+        require(home.lang == lang and home.canonicals == [home_url], f'{home.path}: wrong home metadata')
+        require(len(home.articles) == 1 and home.articles[0]['kind'] == 'news-preview',
+                f'{home.path}: expected exactly one latest news preview')
+        require(date_and_id(home.articles[0], home.path) == records[0],
+                f'{home.path}: preview does not match latest archive record')
+        require(normal(home.articles[0]['headline']) == normal(articles[0]['headline'])
+                and normal(home.articles[0]['lead']) == normal(articles[0]['lead']),
+                f'{home.path}: latest headline/summary differs from archive')
+        require(archive_url in home.links, f'{home.path}: missing archive link')
+        require(BASE + prefix + detail_path(ids[0]) in home.articles[0]['links'],
+                f'{home.path}: latest preview missing detail link')
+
+        expected_files = {detail_path(i) for i in ids}
+        actual_files = {p.relative_to(root / prefix).as_posix()
+                        for p in (root / prefix / 'news').rglob('*.html')}
+        require(actual_files == expected_files,
+                f'{archive.path}: detail files differ from archive: {actual_files ^ expected_files}')
+        details = []
+        for article, (identifier, published) in zip(articles, records):
+            path = detail_path(identifier)
+            url = BASE + prefix + path
+            expected_news_urls.add(url)
+            require(url in article['links'], f'{archive.path}: missing article link: {identifier}')
+            require(url in locations, f'sitemap: missing article URL: {url}')
+            detail = Page(root / prefix / path)
+            details.append((detail, url))
+            schema = page_metadata(detail, prefix, path, lang, 'NewsArticle')
+            require(len(detail.articles) == 1 and detail.articles[0]['kind'] == 'research-news',
+                    f'{detail.path}: expected exactly one full news article')
+            full = detail.articles[0]
+            require(date_and_id(full, detail.path) == (identifier, published),
+                    f'{detail.path}: article ID/date differs from archive')
+            headline = normal(article['headline'])
+            lead = normal(article['lead'])
+            require(normal(full['headline']) == headline and normal(full['lead']) == lead,
+                    f'{detail.path}: article headline/summary differs from archive')
+            require(schema.get('headline') == headline and schema.get('name') == headline
+                    and schema.get('description') == lead and schema.get('datePublished') == published
+                    and schema.get('mainEntityOfPage') == url,
+                    f'{detail.path}: inconsistent NewsArticle JSON-LD')
+            require(archive_url in detail.links, f'{detail.path}: missing archive backlink')
+
+        # Landing and research-topic links to historical items must not point
+        # at a home fragment that disappears when the next item is promoted.
+        for page, current_url in ((home, home_url), (archive, archive_url),
+                                  (Page(root / prefix / 'research-engineering.html'),
+                                   BASE + prefix + 'research-engineering.html'),
+                                  (Page(root / prefix / 'research-theory.html'),
+                                   BASE + prefix + 'research-theory.html'), *details):
+            for href in page.links:
+                target = urlsplit(urljoin(current_url, href))
+                if target.netloc != urlsplit(BASE).netloc:
+                    continue
+                if (target.path in ('/', '/zh/', '/index.html', '/zh/index.html') and
+                        target.fragment.startswith('news-')):
+                    require(target.fragment == ids[0],
+                            f'{page.path}: broken historical home-news anchor: {href}')
+                if re.fullmatch(r'/(?:zh/)?news(?:/.*)?\.html', target.path):
+                    require(urljoin(BASE, target.path) in locations,
+                            f'{page.path}: broken news page link: {href}')
+        print(f'{lang}: latest={ids[0]}; {len(records)} archived and verified detail page(s)')
+    require(bilingual_records[0] == bilingual_records[1], 'English/Chinese news IDs, dates or order differ')
+    actual_news_urls = {url for url in locations if url and
+                        re.fullmatch(r'/(?:zh/)?news/.*\.html', urlsplit(url).path)}
+    require(actual_news_urls == expected_news_urls, 'sitemap: news URLs differ from bilingual archive')
+    print(f'News verification passed: {len(bilingual_records[0])} bilingual record(s), '
+          f'{len(expected_news_urls)} detail URLs and 2 archive URLs.')
+
+
+if __name__ == '__main__':
+    try:
+        verify(Path(sys.argv[1] if len(sys.argv) > 1 else '_site'))
+    except (OSError, ValueError, TypeError, ElementTree.ParseError) as exc:
+        sys.exit(f'News verification failed: {exc}')
