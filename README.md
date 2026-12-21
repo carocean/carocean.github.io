@@ -7,3 +7,5 @@ Official bilingual website of On Self-Manifestation (自显论) by Xiangbin Zhao
 The website presents the research project’s theory, formal framework, engineering work and bilingual publications.
 
 Latest research update: [cjm3 v1.11](https://carocean.github.io/news/2026-12-20-cjm3-v111.html) · [科研动态（中文）](https://carocean.github.io/zh/news/2026-12-20-cjm3-v111.html).
+
+Research news includes dated engineering progress snapshots for each reported version.
