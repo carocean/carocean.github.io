@@ -14,4 +14,4 @@ The dated public roadmap uses an author-approved dashboard and single-column pro
 
 The v1.11 research article and its progress snapshot include the corrected competitive-condition results, assessment criteria and mainline integration status.
 
-The public roadmap now distinguishes the micro-core milestone from subsequent field growth.
+The public roadmap now distinguishes the micro-core milestone from subsequent field growth. Inner observation follows observation-domain growth in the micro-core stage.
