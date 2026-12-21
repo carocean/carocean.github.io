@@ -13,3 +13,5 @@ Each bilingual research-news article includes a dated five-stage tree of **Proje
 The dated public roadmap uses an author-approved dashboard and single-column progress tree on mobile and desktop, with accessible progress labels.
 
 The v1.11 research article and its progress snapshot include the corrected competitive-condition results, assessment criteria and mainline integration status.
+
+The public roadmap now distinguishes the micro-core milestone from subsequent field growth.
