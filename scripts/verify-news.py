@@ -136,7 +136,7 @@ def detail_path(identifier):
 
 
 def verify_news_styles(page):
-    require(any(h and urlsplit(h).path.endswith('/news-progress-v5.css') or h == 'news-progress-v5.css' for h in page.stylesheets),
+    require(any(h and urlsplit(h).path.endswith('/news-progress-v6.css') or h == 'news-progress-v6.css' for h in page.stylesheets),
             f'{page.path}: current versioned news stylesheet missing')
 
 def verify_category_nav(page, prefix, active=None):
@@ -151,8 +151,8 @@ def verify_category_nav(page, prefix, active=None):
     require('</a> <a ' in markup, f'{page.path}: missing fallback separation between categories')
 
 def verify(root):
-    css=(root/'news-progress-v5.css').read_text(encoding='utf-8')
-    for rule in ('.home .news-category-nav a[aria-current="page"]','.home .news-meta time','.home .news-list{padding-top:24px}'):
+    css=(root/'news-progress-v6.css').read_text(encoding='utf-8')
+    for rule in ('.home .news-category-nav a[aria-current="page"]','.home .news-meta time','.home .news-editorial-grid{display:grid','.home .news-card.news-feature{grid-column:1/-1','.home .news-preview.news-card{display:flex'):
         require(rule in css, f'Current news stylesheet missing layout rule: {rule}')
     sitemap = ElementTree.parse(root / 'sitemap.xml')
     locations = [e.text for e in sitemap.findall('s:url/s:loc', NS)]
@@ -166,6 +166,7 @@ def verify(root):
         page_metadata(archive, prefix, 'news.html', lang, 'WebPage')
         verify_news_styles(archive)
         verify_category_nav(archive,prefix,'news.html')
+        require('class="home topic-page news-hub"' in archive.markup and 'class="news-editorial-grid"' in archive.markup and 'class="news-preview news-card news-feature' in archive.markup, f'{archive.path}: missing editorial feature layout')
         require(archive_url in locations, f'{archive.path}: archive missing from sitemap')
         articles = archive.articles
         require(articles and all(a['kind'] == 'news-preview' for a in articles),
@@ -183,6 +184,9 @@ def verify(root):
             page_metadata(category_page, prefix, path, lang, 'WebPage')
             verify_news_styles(category_page)
             verify_category_nav(category_page,prefix,path)
+            require('class="news-editorial-grid"' in category_page.markup, f'{category_page.path}: missing news grid')
+            if category=='development':
+                require('class="news-preview news-card news-feature' not in category_page.markup, f'{category_page.path}: R&D archive must use comparable cards')
             require(BASE + prefix + path in locations, f'{category_page.path}: missing from sitemap')
             subset=[a for a in articles if a['category']==category]
             require([(a['id'],a['dates'],a['category']) for a in category_page.articles] == [(a['id'],a['dates'],a['category']) for a in subset], f'{category_page.path}: category archive mismatch')
@@ -194,6 +198,7 @@ def verify(root):
         home = Page(root / prefix / 'index.html')
         verify_news_styles(home)
         verify_category_nav(home,prefix)
+        require('class="news-preview news-card news-home-latest"' in home.markup, f'{home.path}: missing editorial homepage card')
         require(home.lang == lang and home.canonicals == [home_url], f'{home.path}: wrong home metadata')
         require(len(home.articles) == 1 and home.articles[0]['kind'] == 'news-preview',
                 f'{home.path}: expected exactly one latest news preview')
@@ -224,6 +229,7 @@ def verify(root):
             details.append((detail, url))
             schema = page_metadata(detail, prefix, path, lang, 'NewsArticle')
             verify_news_styles(detail)
+            require('class="home topic-page news-detail-page"' in detail.markup, f'{detail.path}: missing editorial reading layout')
             require(len(detail.articles) == 1 and detail.articles[0]['kind'] == 'research-news',
                     f'{detail.path}: expected exactly one full news article')
             full = detail.articles[0]
