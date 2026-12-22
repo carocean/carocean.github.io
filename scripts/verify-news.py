@@ -34,10 +34,13 @@ class Page(HTMLParser):
         self.alternates = []
         self.schemas = []
         self.lang = None
+        self.stylesheets = []
+        self.category_active = []
         self.article = None
         self.capture = None
         self.schema = None
-        self.feed(path.read_text(encoding='utf-8'))
+        self.markup = path.read_text(encoding='utf-8')
+        self.feed(self.markup)
         self.close()
 
     def handle_starttag(self, tag, pairs):
@@ -46,6 +49,8 @@ class Page(HTMLParser):
         if tag == 'html':
             self.lang = attrs.get('lang')
         elif tag == 'link':
+            if attrs.get('rel') == 'stylesheet':
+                self.stylesheets.append(attrs.get('href'))
             if attrs.get('rel') == 'canonical':
                 self.canonicals.append(attrs.get('href'))
             elif attrs.get('rel') == 'alternate':
@@ -55,7 +60,7 @@ class Page(HTMLParser):
         elif tag == 'article' and classes & {'news-preview', 'research-news'}:
             self.article = {'kind': next(iter(classes & {'news-preview', 'research-news'})),
                             'id': attrs.get('id'), 'category': attrs.get('data-category'), 'dates': [], 'links': [],
-                            'progress': 0, 'progress_summary': 0,
+                            'progress': 0, 'progress_summary': 0, 'meta_count': 0, 'meta_separator': 0,
                             'headline': '', 'lead': ''}
             self.articles.append(self.article)
         elif tag == 'a' and 'href' in attrs:
@@ -63,6 +68,10 @@ class Page(HTMLParser):
             if self.article is not None:
                 self.article['links'].append(attrs['href'])
         if self.article is not None:
+            if 'news-meta' in classes:
+                self.article['meta_count'] += 1
+            if 'news-meta-separator' in classes:
+                self.article['meta_separator'] += 1
             if 'news-progress' in classes:
                 self.article['progress'] += 1
             if 'news-progress-summary' in classes:
@@ -118,6 +127,7 @@ def date_and_id(article, where):
     require(published.isoformat() == dates[0], f'{where}: date must be YYYY-MM-DD: {identifier}')
     require(normal(article['headline']) and normal(article['lead']),
             f'{where}: empty headline or summary: {identifier}')
+    require(article['meta_count']==1 and article['meta_separator']==1, f'{where}: category/date layout wrapper or separator missing: {identifier}')
     return identifier, published.isoformat()
 
 
@@ -125,7 +135,25 @@ def detail_path(identifier):
     return 'news/' + identifier.removeprefix('news-') + '.html'
 
 
+def verify_news_styles(page):
+    require(any(h and urlsplit(h).path.endswith('/news-progress-v5.css') or h == 'news-progress-v5.css' for h in page.stylesheets),
+            f'{page.path}: current versioned news stylesheet missing')
+
+def verify_category_nav(page, prefix, active=None):
+    nav=re.search(r'<div class="news-category-nav"[^>]*>(.*?)</div>',page.markup,re.S)
+    require(nav is not None, f'{page.path}: category navigation missing')
+    markup=nav.group(1)
+    links=re.findall(r'<a href="([^"]+)"([^>]*)>',markup)
+    expected=[BASE+prefix+p for p in ('news.html',*CATEGORIES.values())]
+    require([url for url,_ in links]==expected, f'{page.path}: incorrect navigation links')
+    selected=[url for url,attrs in links if 'aria-current="page"' in attrs]
+    require(selected==([BASE+prefix+active] if active else []), f'{page.path}: incorrect category active state')
+    require('</a> <a ' in markup, f'{page.path}: missing fallback separation between categories')
+
 def verify(root):
+    css=(root/'news-progress-v5.css').read_text(encoding='utf-8')
+    for rule in ('.home .news-category-nav a[aria-current="page"]','.home .news-meta time','.home .news-list{padding-top:24px}'):
+        require(rule in css, f'Current news stylesheet missing layout rule: {rule}')
     sitemap = ElementTree.parse(root / 'sitemap.xml')
     locations = [e.text for e in sitemap.findall('s:url/s:loc', NS)]
     require(len(locations) == len(set(locations)), 'sitemap: duplicate URLs')
@@ -136,6 +164,8 @@ def verify(root):
         home_url = BASE + prefix
         archive = Page(root / prefix / 'news.html')
         page_metadata(archive, prefix, 'news.html', lang, 'WebPage')
+        verify_news_styles(archive)
+        verify_category_nav(archive,prefix,'news.html')
         require(archive_url in locations, f'{archive.path}: archive missing from sitemap')
         articles = archive.articles
         require(articles and all(a['kind'] == 'news-preview' for a in articles),
@@ -151,6 +181,8 @@ def verify(root):
         for category, path in CATEGORIES.items():
             category_page=Page(root / prefix / path)
             page_metadata(category_page, prefix, path, lang, 'WebPage')
+            verify_news_styles(category_page)
+            verify_category_nav(category_page,prefix,path)
             require(BASE + prefix + path in locations, f'{category_page.path}: missing from sitemap')
             subset=[a for a in articles if a['category']==category]
             require([(a['id'],a['dates'],a['category']) for a in category_page.articles] == [(a['id'],a['dates'],a['category']) for a in subset], f'{category_page.path}: category archive mismatch')
@@ -160,6 +192,8 @@ def verify(root):
             category_pages.append((category_page,BASE+prefix+path))
 
         home = Page(root / prefix / 'index.html')
+        verify_news_styles(home)
+        verify_category_nav(home,prefix)
         require(home.lang == lang and home.canonicals == [home_url], f'{home.path}: wrong home metadata')
         require(len(home.articles) == 1 and home.articles[0]['kind'] == 'news-preview',
                 f'{home.path}: expected exactly one latest news preview')
@@ -189,6 +223,7 @@ def verify(root):
             detail = Page(root / prefix / path)
             details.append((detail, url))
             schema = page_metadata(detail, prefix, path, lang, 'NewsArticle')
+            verify_news_styles(detail)
             require(len(detail.articles) == 1 and detail.articles[0]['kind'] == 'research-news',
                     f'{detail.path}: expected exactly one full news article')
             full = detail.articles[0]
