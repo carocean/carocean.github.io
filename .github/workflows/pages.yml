@@ -40,6 +40,7 @@ jobs:
       - name: Verify root site
         run: |
           test -s _site/index.html
+          grep -F '<meta name="msvalidate.01" content="0AFCC33D6891996A1C2D5161DEB9470F">' _site/index.html >/dev/null
           test -s _site/zh/index.html
           test -s _site/zh/contents.html
           test -s _site/sitemap.xml
