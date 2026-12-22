@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the bilingual news output contract without pinning a date or headline."""
 import json
+import html
 import re
 import sys
 from datetime import date
@@ -150,7 +151,29 @@ def verify_category_nav(page, prefix, active=None):
     require(selected==([BASE+prefix+active] if active else []), f'{page.path}: incorrect category active state')
     require('</a> <a ' in markup, f'{page.path}: missing fallback separation between categories')
 
+def verify_rd_flash(home, articles, prefix, lang):
+    latest=next((a for a in articles if a['category']=='development'),None)
+    banners=re.findall(r'<aside class="rd-flash"[^>]*>.*?</aside>',home.markup,re.S)
+    require(len(banners)==(1 if latest else 0),f'{home.path}: wrong number of latest R&D strips')
+    require(any(h and urlsplit(h).path.endswith('/rd-flash-v1.css') or h=='rd-flash-v1.css' for h in home.stylesheets),f'{home.path}: R&D strip stylesheet missing')
+    if latest is None:
+        return
+    flash=banners[0]
+    require('</header>' in home.markup and home.markup.index('</header>')<home.markup.index(flash)<home.markup.index('<section class="hero">'),f'{home.path}: R&D strip must appear between navigation and hero')
+    dest=BASE+prefix+detail_path(latest['id'])
+    require(re.findall(r'<a [^>]*href="([^"]+)"',flash)==[dest],f'{home.path}: R&D strip must link directly to latest development article')
+    require(re.findall(r'<time datetime="([^"]+)"',flash)==latest['dates'],f'{home.path}: R&D strip date differs from latest R&D archive record')
+    title=re.search(r'<span class="rd-flash-title">(.*?)</span>',flash,re.S)
+    require(title is not None and normal(html.unescape(title.group(1)))==normal(latest['headline']),f'{home.path}: R&D strip headline differs from latest R&D archive record')
+    label='研发快讯' if lang=='zh-CN' else 'R&D Update'
+    require(f'<strong class="rd-flash-label">{html.escape(label)}</strong>' in flash,f'{home.path}: incorrect R&D strip language')
+    print(f'{lang}: homepage R&D strip={latest["id"]}')
+
+
 def verify(root):
+    flash_css=(root/'rd-flash-v1.css').read_text(encoding='utf-8')
+    for rule in ('.home .rd-flash .rd-flash-link{display:grid','@media(max-width:760px)','overflow-wrap:anywhere','focus-visible'):
+        require(rule in flash_css,f'Missing R&D strip layout/accessibility rule: {rule}')
     css=(root/'news-progress-v7.css').read_text(encoding='utf-8')
     for rule in ('.home .news-category-nav a[aria-current="page"]','.home .news-meta time','.home .news-list{padding-top:24px}','border-bottom:2px solid transparent','border-bottom-color:#277d79','.home .news-list .news-preview{margin-top:22px;margin-bottom:32px;padding-bottom:24px;border-bottom:'):
         require(rule in css, f'Current news stylesheet missing layout rule: {rule}')
@@ -165,6 +188,7 @@ def verify(root):
         archive = Page(root / prefix / 'news.html')
         page_metadata(archive, prefix, 'news.html', lang, 'WebPage')
         verify_news_styles(archive)
+        require('class="rd-flash"' not in archive.markup,f'{archive.path}: homepage R&D strip duplicated into archive')
         verify_category_nav(archive,prefix,'news.html')
         require('class="topic-intro"' in archive.markup and 'class="news-archive news-list"' in archive.markup and 'class="news-cover"' not in archive.markup and 'news-editorial-grid' not in archive.markup, f'{archive.path}: expected original text-first research list')
         require(archive_url in locations, f'{archive.path}: archive missing from sitemap')
@@ -183,6 +207,7 @@ def verify(root):
             category_page=Page(root / prefix / path)
             page_metadata(category_page, prefix, path, lang, 'WebPage')
             verify_news_styles(category_page)
+            require('class="rd-flash"' not in category_page.markup,f'{category_page.path}: homepage R&D strip duplicated into category archive')
             verify_category_nav(category_page,prefix,path)
             require('class="topic-intro"' in category_page.markup and 'class="news-archive news-list"' in category_page.markup and 'class="news-cover"' not in category_page.markup and 'news-editorial-grid' not in category_page.markup, f'{category_page.path}: expected original text-first research list')
             require(BASE + prefix + path in locations, f'{category_page.path}: missing from sitemap')
@@ -196,6 +221,7 @@ def verify(root):
         home = Page(root / prefix / 'index.html')
         verify_news_styles(home)
         verify_category_nav(home,prefix)
+        verify_rd_flash(home,articles,prefix,lang)
         require(home.lang == lang and home.canonicals == [home_url], f'{home.path}: wrong home metadata')
         require(len(home.articles) == 1 and home.articles[0]['kind'] == 'news-preview',
                 f'{home.path}: expected exactly one latest news preview')
@@ -226,6 +252,7 @@ def verify(root):
             details.append((detail, url))
             schema = page_metadata(detail, prefix, path, lang, 'NewsArticle')
             verify_news_styles(detail)
+            require('class="rd-flash"' not in detail.markup,f'{detail.path}: homepage R&D strip duplicated into article')
             require('class="home topic-page news-detail-page"' in detail.markup, f'{detail.path}: missing reading layout')
             require(len(detail.articles) == 1 and detail.articles[0]['kind'] == 'research-news',
                     f'{detail.path}: expected exactly one full news article')
