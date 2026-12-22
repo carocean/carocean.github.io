@@ -179,6 +179,20 @@ def verify(root):
         require(rule in css, f'Current news stylesheet missing layout rule: {rule}')
     sitemap = ElementTree.parse(root / 'sitemap.xml')
     locations = [e.text for e in sitemap.findall('s:url/s:loc', NS)]
+    entries=sitemap.findall('s:url', NS)
+    require(all(urlsplit(u).netloc==urlsplit(BASE).netloc and not urlsplit(u).query and not urlsplit(u).fragment for u in locations), 'sitemap: noncanonical URLs')
+    hns='{http://www.w3.org/1999/xhtml}'
+    alternates={e.find('s:loc',NS).text: {a.get('hreflang'):a.get('href') for a in e.findall(hns+'link')} for e in entries}
+    for url,pairs in alternates.items():
+        if pairs:
+            require(url in pairs.values() and all(alternates.get(href)==pairs for href in pairs.values()), f'sitemap: non-reciprocal alternate links: {url}')
+    lastmods={e.find('s:loc',NS).text:e.findtext('s:lastmod',None,NS) for e in entries}
+    for prefix,_ in LANGUAGES:
+        for path in ('','research-theory.html','research-engineering.html','news.html','news-general.html','news-development.html'):
+            u=BASE+prefix+path
+            require(set(alternates.get(u,{})) >= {'en','zh-CN'},f'sitemap: missing bilingual links: {u}')
+    require((root/'robots.txt').read_text(encoding='utf-8').splitlines()==['User-agent: *','Allow: /','Sitemap: '+BASE+'sitemap.xml'],'robots.txt: wrong crawl rules/sitemap')
+
     require(len(locations) == len(set(locations)), 'sitemap: duplicate URLs')
     expected_news_urls = set()
     bilingual_records = []
@@ -222,6 +236,10 @@ def verify(root):
         verify_news_styles(home)
         verify_category_nav(home,prefix)
         verify_rd_flash(home,articles,prefix,lang)
+        require(lastmods[home_url]>=records[0][1], f'{home.path}: sitemap lastmod older than latest research news')
+        for category,path in CATEGORIES.items():
+            latest=next((d for a,(_,d) in zip(articles,records) if a['category']==category),None)
+            require(not latest or lastmods[BASE+prefix+path]>=latest,f'{archive.path}: stale category sitemap date')
         require(home.lang == lang and home.canonicals == [home_url], f'{home.path}: wrong home metadata')
         require(len(home.articles) == 1 and home.articles[0]['kind'] == 'news-preview',
                 f'{home.path}: expected exactly one latest news preview')
@@ -248,6 +266,7 @@ def verify(root):
             expected_news_urls.add(url)
             require(url in article['links'], f'{archive.path}: missing article link: {identifier}')
             require(url in locations, f'sitemap: missing article URL: {url}')
+            require(set(alternates[url])=={'en','zh-CN'} and lastmods[url]>=published,f'sitemap: article date or bilingual link mismatch: {url}')
             detail = Page(root / prefix / path)
             details.append((detail, url))
             schema = page_metadata(detail, prefix, path, lang, 'NewsArticle')

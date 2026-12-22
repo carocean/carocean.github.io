@@ -93,6 +93,16 @@ jobs:
           grep -F 'background:rgba(246,248,248,.40)' _site/back-to-top-v2.css >/dev/null
           test -s _site/back-to-top-v1.js
           python3 -c 'from pathlib import Path; pages=list(Path("_site").rglob("*.html")); assert pages; assert all(p.read_text().count("data-back-to-top")==1 and "back-to-top-v1.js" in p.read_text() and "back-to-top-v2.css" in p.read_text() for p in pages)'
+      - name: Restore last accepted IndexNow URL hashes
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: deployment/.indexnow-state/accepted.json
+          key: indexnow-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            indexnow-state-v1-
+      - name: Prepare search-engine update and public verification key
+        run: python3 deployment/scripts/indexnow.py prepare _site deployment/.indexnow-state
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -101,3 +111,15 @@ jobs:
         id: deployment
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Submit changed public canonical URLs to IndexNow
+        id: indexnow
+        continue-on-error: true
+        run: python3 deployment/scripts/indexnow.py submit deployment/.indexnow-state
+      - name: Cache accepted IndexNow URL hashes
+        if: steps.indexnow.outputs.accepted == 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: deployment/.indexnow-state/accepted.json
+          key: indexnow-state-v1-${{ github.run_id }}-${{ github.run_attempt }}

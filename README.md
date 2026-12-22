@@ -23,3 +23,10 @@ The public roadmap now distinguishes the micro-core milestone from subsequent fi
 The home roadmap now uses the same five milestone definitions as the research-news progress tree and highlights the current micro-core stage.
 
 The engineering introduction presents the Self-Manifestation Lighting Project and its five-stage growth pathway on both the homepage and the engineering topic page.
+
+## Search discovery and indexing
+
+- Canonical sitemap: https://carocean.github.io/sitemap.xml; crawl rules: https://carocean.github.io/robots.txt.
+- The builder mirrors reciprocal English/Chinese `hreflang` links into the sitemap and derives research-update `lastmod` dates from actual dated records and the explicit metadata revision date, rather than the build timestamp.
+- The official Pages workflow verifies the sitemap and homepage news contracts. After deployment it publishes the required public IndexNow key file and notifies IndexNow only of new, changed or removed canonical HTML URLs. Accepted URL hashes are cached; unchanged scheduled rebuilds do not send duplicate notifications. Only public URL strings—not source files or model data—are submitted. HTTP 200/202 acknowledges receipt, not search indexing.
+- Google Search Console sitemap/URL Inspection remains a separate ownership-verified action. An indexing request does not guarantee inclusion.
