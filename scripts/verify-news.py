@@ -12,6 +12,7 @@ from xml.etree import ElementTree
 BASE = 'https://carocean.github.io/'
 LANGUAGES = (('', 'en'), ('zh/', 'zh-CN'))
 NS = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+CATEGORIES = {'news': 'news-general.html', 'development': 'news-development.html'}
 
 
 def require(condition, message):
@@ -53,7 +54,8 @@ class Page(HTMLParser):
             self.schema = []
         elif tag == 'article' and classes & {'news-preview', 'research-news'}:
             self.article = {'kind': next(iter(classes & {'news-preview', 'research-news'})),
-                            'id': attrs.get('id'), 'dates': [], 'links': [],
+                            'id': attrs.get('id'), 'category': attrs.get('data-category'), 'dates': [], 'links': [],
+                            'progress': 0, 'progress_summary': 0,
                             'headline': '', 'lead': ''}
             self.articles.append(self.article)
         elif tag == 'a' and 'href' in attrs:
@@ -61,6 +63,10 @@ class Page(HTMLParser):
             if self.article is not None:
                 self.article['links'].append(attrs['href'])
         if self.article is not None:
+            if 'news-progress' in classes:
+                self.article['progress'] += 1
+            if 'news-progress-summary' in classes:
+                self.article['progress_summary'] += 1
             if tag == 'time':
                 self.article['dates'].append(attrs.get('datetime'))
             elif tag in ('h1', 'h3'):
@@ -139,7 +145,19 @@ def verify(root):
         require(len(ids) == len(set(ids)), f'{archive.path}: duplicate news IDs')
         require([d for _, d in records] == sorted((d for _, d in records), reverse=True),
                 f'{archive.path}: news must be ordered newest first')
-        bilingual_records.append(records)
+        require(all(a['category'] in CATEGORIES for a in articles), f'{archive.path}: missing or invalid category')
+        bilingual_records.append([(identifier, d, a['category']) for a, (identifier, d) in zip(articles, records)])
+        category_pages=[]
+        for category, path in CATEGORIES.items():
+            category_page=Page(root / prefix / path)
+            page_metadata(category_page, prefix, path, lang, 'WebPage')
+            require(BASE + prefix + path in locations, f'{category_page.path}: missing from sitemap')
+            subset=[a for a in articles if a['category']==category]
+            require([(a['id'],a['dates'],a['category']) for a in category_page.articles] == [(a['id'],a['dates'],a['category']) for a in subset], f'{category_page.path}: category archive mismatch')
+            require([normal(a['headline']) for a in category_page.articles] == [normal(a['headline']) for a in subset], f'{category_page.path}: headline mismatch')
+            require(all(BASE+prefix+detail_path(a['id']) in a['links'] for a in category_page.articles), f'{category_page.path}: missing article links')
+            require(all(BASE+prefix+p in category_page.links for p in ('news.html',*CATEGORIES.values())), f'{category_page.path}: missing category navigation')
+            category_pages.append((category_page,BASE+prefix+path))
 
         home = Page(root / prefix / 'index.html')
         require(home.lang == lang and home.canonicals == [home_url], f'{home.path}: wrong home metadata')
@@ -151,6 +169,8 @@ def verify(root):
                 and normal(home.articles[0]['lead']) == normal(articles[0]['lead']),
                 f'{home.path}: latest headline/summary differs from archive')
         require(archive_url in home.links, f'{home.path}: missing archive link')
+        require(home.articles[0]['category']==articles[0]['category'], f'{home.path}: latest preview category mismatch')
+        require(all(BASE+prefix+p in home.links and BASE+prefix+p in archive.links for p in CATEGORIES.values()), f'{home.path}: missing category navigation')
         require(BASE + prefix + detail_path(ids[0]) in home.articles[0]['links'],
                 f'{home.path}: latest preview missing detail link')
 
@@ -174,6 +194,12 @@ def verify(root):
             full = detail.articles[0]
             require(date_and_id(full, detail.path) == (identifier, published),
                     f'{detail.path}: article ID/date differs from archive')
+            category=article['category']
+            require(full['category']==category, f'{detail.path}: category differs from archive')
+            require(full['progress']==(1 if category=='development' else 0), f'{detail.path}: wrong dated progress snapshot count')
+            require(article['progress_summary']==(1 if category=='development' else 0), f'{archive.path}: wrong progress preview count')
+            require(BASE+prefix+CATEGORIES[category] in detail.links, f'{detail.path}: missing category backlink')
+            require(schema.get('articleSection') in ({'News','新闻'} if category=='news' else {'R&D Updates','研发进展'}), f'{detail.path}: wrong articleSection')
             headline = normal(article['headline'])
             lead = normal(article['lead'])
             require(normal(full['headline']) == headline and normal(full['lead']) == lead,
@@ -190,7 +216,7 @@ def verify(root):
                                   (Page(root / prefix / 'research-engineering.html'),
                                    BASE + prefix + 'research-engineering.html'),
                                   (Page(root / prefix / 'research-theory.html'),
-                                   BASE + prefix + 'research-theory.html'), *details):
+                                   BASE + prefix + 'research-theory.html'), *category_pages, *details):
             for href in page.links:
                 target = urlsplit(urljoin(current_url, href))
                 if target.netloc != urlsplit(BASE).netloc:
@@ -203,7 +229,7 @@ def verify(root):
                     require(urljoin(BASE, target.path) in locations,
                             f'{page.path}: broken news page link: {href}')
         print(f'{lang}: latest={ids[0]}; {len(records)} archived and verified detail page(s)')
-    require(bilingual_records[0] == bilingual_records[1], 'English/Chinese news IDs, dates or order differ')
+    require(bilingual_records[0] == bilingual_records[1], 'English/Chinese news IDs, dates, categories or order differ')
     actual_news_urls = {url for url in locations if url and
                         re.fullmatch(r'/(?:zh/)?news/.*\.html', urlsplit(url).path)}
     require(actual_news_urls == expected_news_urls, 'sitemap: news URLs differ from bilingual archive')

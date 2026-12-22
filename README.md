@@ -6,9 +6,13 @@ Official bilingual website of On Self-Manifestation (自显论) by Xiangbin Zhao
 
 The website presents the research project’s theory, formal framework, engineering work and bilingual publications.
 
-Latest research update: [cjm3 v1.11](https://carocean.github.io/news/2026-12-20-cjm3-v111.html) · [科研动态（中文）](https://carocean.github.io/zh/news/2026-12-20-cjm3-v111.html).
+Latest news: [In the AI Era, Self-Manifestation Opens a Different Engineering Path](https://carocean.github.io/news/2026-12-22-ai-engineering.html) · [AI时代，自显论正在开辟另一条工程路线](https://carocean.github.io/zh/news/2026-12-22-ai-engineering.html).
 
-Each bilingual research-news article includes a dated five-stage tree of **Lighting Project Progress** (点亮工程进度) for the **Self-Manifestation Lighting Project** snapshot: theoretical foundations, field substrate, micro-core, field growth and superhuman stage.
+Latest R&D update: [cjm3 v1.11](https://carocean.github.io/news/2026-12-20-cjm3-v111.html) · [科研动态（中文）](https://carocean.github.io/zh/news/2026-12-20-cjm3-v111.html).
+
+Research updates are organized into [News](https://carocean.github.io/news-general.html) / [新闻](https://carocean.github.io/zh/news-general.html) and [R&D Updates](https://carocean.github.io/news-development.html) / [研发进展](https://carocean.github.io/zh/news-development.html). General news is editorial and does not carry an experimental progress snapshot.
+
+Each bilingual R&D update includes a dated five-stage tree of **Lighting Project Progress** (点亮工程进度) for the **Self-Manifestation Lighting Project** snapshot: theoretical foundations, field substrate, micro-core, field growth and superhuman stage.
 
 The dated public roadmap uses an author-approved dashboard and single-column progress tree on mobile and desktop, with accessible progress labels.
 
