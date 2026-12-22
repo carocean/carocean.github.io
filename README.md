@@ -3,6 +3,8 @@ Official bilingual website of On Self-Manifestation (自显论) by Xiangbin Zhao
 
 - [On Self-Manifestation — Official Research Website](https://carocean.github.io/)
 - [自显论官网 · 自显论研究门户](https://carocean.github.io/zh/)
+- [What is Self-Manifestation Theory?](https://carocean.github.io/overview.html) · [什么是自显论？完整理论总述](https://carocean.github.io/zh/overview.html)
+- [Bilingual theory index / 双语理论索引](https://carocean.github.io/theory-index.json) · [Machine-readable guide / AI 阅读导航](https://carocean.github.io/llms.txt)
 
 The website presents the research project’s theory, formal framework, engineering work and bilingual publications.
 
@@ -25,6 +27,9 @@ The home roadmap now uses the same five milestone definitions as the research-ne
 The engineering introduction presents the Self-Manifestation Lighting Project and its five-stage growth pathway on both the homepage and the engineering topic page.
 
 ## Search discovery and indexing
+
+- The source builder generates a bilingual theory overview, a full table-of-contents index, a sourced terminology guide, and the existing public research news index. Each reading page links back to its theoretical section and overview. The build rejects broken discovery links and inconsistent identities.
+- 构建程序从公开主书目录生成中英理论总述、完整篇章索引、带原文出处的术语导读及公开研发动态索引，每次发布前校验全书返回总述的链接、理论实体标识及双语对应。
 
 - Canonical sitemap: https://carocean.github.io/sitemap.xml; crawl rules: https://carocean.github.io/robots.txt.
 - The builder mirrors reciprocal English/Chinese `hreflang` links into the sitemap and derives research-update `lastmod` dates from actual dated records and the explicit metadata revision date, rather than the build timestamp.
