@@ -155,7 +155,7 @@ def verify_rd_flash(home, articles, prefix, lang):
     latest=next((a for a in articles if a['category']=='development'),None)
     banners=re.findall(r'<aside class="rd-flash"[^>]*>.*?</aside>',home.markup,re.S)
     require(len(banners)==(1 if latest else 0),f'{home.path}: wrong number of latest R&D strips')
-    require(any(h and urlsplit(h).path.endswith('/rd-flash-v1.css') or h=='rd-flash-v1.css' for h in home.stylesheets),f'{home.path}: R&D strip stylesheet missing')
+    require(any(h and urlsplit(h).path.endswith('/rd-flash-v2.css') or h=='rd-flash-v2.css' for h in home.stylesheets),f'{home.path}: R&D strip stylesheet missing')
     if latest is None:
         return
     flash=banners[0]
@@ -163,7 +163,7 @@ def verify_rd_flash(home, articles, prefix, lang):
     dest=BASE+prefix+detail_path(latest['id'])
     require(re.findall(r'<a [^>]*href="([^"]+)"',flash)==[dest],f'{home.path}: R&D strip must link directly to latest development article')
     require(re.findall(r'<time datetime="([^"]+)"',flash)==latest['dates'],f'{home.path}: R&D strip date differs from latest R&D archive record')
-    title=re.search(r'<span class="rd-flash-title">(.*?)</span>',flash,re.S)
+    title=re.search(r'<span class="rd-flash-title">(.*?) <span class="rd-flash-arrow" aria-hidden="true">›</span></span>',flash,re.S)
     require(title is not None and normal(html.unescape(title.group(1)))==normal(latest['headline']),f'{home.path}: R&D strip headline differs from latest R&D archive record')
     label='研发快讯' if lang=='zh-CN' else 'R&D Update'
     require(f'<strong class="rd-flash-label">{html.escape(label)}</strong>' in flash,f'{home.path}: incorrect R&D strip language')
@@ -171,8 +171,8 @@ def verify_rd_flash(home, articles, prefix, lang):
 
 
 def verify(root):
-    flash_css=(root/'rd-flash-v1.css').read_text(encoding='utf-8')
-    for rule in ('.home .rd-flash .rd-flash-link{display:grid','@media(max-width:760px)','overflow-wrap:anywhere','focus-visible'):
+    flash_css=(root/'rd-flash-v2.css').read_text(encoding='utf-8')
+    for rule in ('.home .rd-flash .rd-flash-link{display:flex','justify-content:center','background:#f3f5f5','@media(max-width:760px)','overflow-wrap:anywhere','focus-visible'):
         require(rule in flash_css,f'Missing R&D strip layout/accessibility rule: {rule}')
     css=(root/'news-progress-v7.css').read_text(encoding='utf-8')
     for rule in ('.home .news-category-nav a[aria-current="page"]','.home .news-meta time','.home .news-list{padding-top:24px}','border-bottom:2px solid transparent','border-bottom-color:#277d79','.home .news-list .news-preview{margin-top:22px;margin-bottom:32px;padding-bottom:24px;border-bottom:'):
