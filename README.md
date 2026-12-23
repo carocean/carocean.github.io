@@ -44,4 +44,6 @@ The bilingual homepage presents the approved S1 conceptual artwork within the fi
 
 The field illustration now preserves its full source aspect ratio on mobile and desktop; the S1 viewer uses registered intermediate projections and avoids conflicting facial textures. / 首屏场图保持完整比例，三维展示改用配准后的过渡贴图以减轻面部重影。
 
-Source revision: [67e8485](https://github.com/carocean/cj.studio.self-manifestation/commit/67e84852b70c5b6296e44f316d12af473327a165).
+The homepage artwork opens S1 directly without an overlaid 360-degree button. / 点击首屏 S1 场图即可进入三维展示，不再显示独立按钮。
+
+Source revision: [3862979](https://github.com/carocean/cj.studio.self-manifestation/commit/386297988c0c2796621ffb13b2d94dcc4d93e8d3).
