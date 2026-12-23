@@ -153,13 +153,33 @@ def verify_category_nav(page, prefix, active=None):
 
 def verify_rd_flash(home, articles, prefix, lang):
     latest=next((a for a in articles if a['category']=='development'),None)
-    banners=re.findall(r'<aside class="rd-flash"[^>]*>.*?</aside>',home.markup,re.S)
+    banners=re.findall(r'<aside class="rd-flash(?: [^"]*)?"[^>]*>.*?</aside>',home.markup,re.S)
     require(len(banners)==(1 if latest else 0),f'{home.path}: wrong number of latest R&D strips')
     require(any(h and urlsplit(h).path.endswith('/rd-flash-v2.css') or h=='rd-flash-v2.css' for h in home.stylesheets),f'{home.path}: R&D strip stylesheet missing')
     if latest is None:
         return
     flash=banners[0]
     require('</header>' in home.markup and home.markup.index('</header>')<home.markup.index(flash)<home.markup.index('<section class="hero">'),f'{home.path}: R&D strip must appear between navigation and hero')
+    if 'portal-v19.css' in home.markup:
+        expected=[articles[0]]
+        for category in ('news','development'):
+            article=next((a for a in articles if a['category']==category),None)
+            if article is not None and article not in expected:
+                expected.append(article)
+        links=re.findall(r'<a\b([^>]*)>(.*?)</a>',flash,re.S)
+        require(len(links)==len(expected),f'{home.path}: wrong number of rotating updates')
+        require(flash.count('data-announcement-prev')==1 and flash.count('data-announcement-next')==1, f'{home.path}: missing/duplicate manual controls')
+        for index,((attrs,body),article) in enumerate(zip(links,expected)):
+            dest=BASE+prefix+detail_path(article['id'])
+            require(re.findall(r'\bhref="([^"]+)"',attrs)==[dest] and 'data-announcement-item' in attrs, f'{home.path}: announcement direct link mismatch')
+            require(bool(re.search(r'\s hidden(?:\s|$)',attrs,re.X)) == (index>0),f'{home.path}: wrong initial announcement visibility')
+            require(re.findall(r'<time datetime="([^"]+)"',body)==article['dates'],f'{home.path}: announcement date mismatch')
+            title=re.search(r'<span class="rd-flash-title">(.*?) <span aria-hidden="true">↗</span></span>',body,re.S)
+            require(title is not None and normal(html.unescape(title.group(1)))==normal(article['headline']),f'{home.path}: announcement headline mismatch')
+            label=('研发快讯' if lang=='zh-CN' else 'R&D update') if article['category']=='development' else ('新闻' if lang=='zh-CN' else 'News')
+            require(f'<strong class="rd-flash-label">{html.escape(label)}</strong>' in body or f'<strong class="rd-flash-label">{label}</strong>' in body,f'{home.path}: wrong announcement category label')
+        print(f'{lang}: rotating news and latest R&D strip verified ({len(expected)} updates)')
+        return
     dest=BASE+prefix+detail_path(latest['id'])
     require(re.findall(r'<a [^>]*href="([^"]+)"',flash)==[dest],f'{home.path}: R&D strip must link directly to latest development article')
     require(re.findall(r'<time datetime="([^"]+)"',flash)==latest['dates'],f'{home.path}: R&D strip date differs from latest R&D archive record')
@@ -202,7 +222,7 @@ def verify(root):
         archive = Page(root / prefix / 'news.html')
         page_metadata(archive, prefix, 'news.html', lang, 'WebPage')
         verify_news_styles(archive)
-        require('class="rd-flash"' not in archive.markup,f'{archive.path}: homepage R&D strip duplicated into archive')
+        require('class="rd-flash' not in archive.markup,f'{archive.path}: homepage R&D strip duplicated into archive')
         verify_category_nav(archive,prefix,'news.html')
         require('class="topic-intro"' in archive.markup and 'class="news-archive news-list"' in archive.markup and 'class="news-cover"' not in archive.markup and 'news-editorial-grid' not in archive.markup, f'{archive.path}: expected original text-first research list')
         require(archive_url in locations, f'{archive.path}: archive missing from sitemap')
@@ -221,7 +241,7 @@ def verify(root):
             category_page=Page(root / prefix / path)
             page_metadata(category_page, prefix, path, lang, 'WebPage')
             verify_news_styles(category_page)
-            require('class="rd-flash"' not in category_page.markup,f'{category_page.path}: homepage R&D strip duplicated into category archive')
+            require('class="rd-flash' not in category_page.markup,f'{category_page.path}: homepage R&D strip duplicated into category archive')
             verify_category_nav(category_page,prefix,path)
             require('class="topic-intro"' in category_page.markup and 'class="news-archive news-list"' in category_page.markup and 'class="news-cover"' not in category_page.markup and 'news-editorial-grid' not in category_page.markup, f'{category_page.path}: expected original text-first research list')
             require(BASE + prefix + path in locations, f'{category_page.path}: missing from sitemap')
@@ -241,8 +261,24 @@ def verify(root):
             latest=next((d for a,(_,d) in zip(articles,records) if a['category']==category),None)
             require(not latest or lastmods[BASE+prefix+path]>=latest,f'{archive.path}: stale category sitemap date')
         require(home.lang == lang and home.canonicals == [home_url], f'{home.path}: wrong home metadata')
-        require(len(home.articles) == 1 and home.articles[0]['kind'] == 'news-preview',
-                f'{home.path}: expected exactly one latest news preview')
+        modern='portal-v19.css' in home.markup
+        if modern:
+            expected=[articles[0]]
+            for category in ('development','news'):
+                article=next((a for a in articles if a['category']==category),None)
+                if article is not None and article not in expected:
+                    expected.append(article)
+            expected += [a for a in articles if a not in expected][:max(0,3-len(expected))]
+            require(len(home.articles)==len(expected), f'{home.path}: wrong homepage preview count')
+            for shown, source in zip(home.articles,expected):
+                require(shown['kind']=='news-preview' and date_and_id(shown,home.path)==date_and_id(source,archive.path)
+                        and shown['category']==source['category'] and normal(shown['headline'])==normal(source['headline'])
+                        and normal(shown['lead'])==normal(source['lead']) and shown['progress_summary']==source['progress_summary']
+                        and BASE+prefix+detail_path(source['id']) in shown['links'],
+                        f'{home.path}: homepage preview differs from archive: {source["id"]}')
+        else:
+            require(len(home.articles) == 1 and home.articles[0]['kind'] == 'news-preview',
+                    f'{home.path}: expected exactly one latest news preview')
         require(date_and_id(home.articles[0], home.path) == records[0],
                 f'{home.path}: preview does not match latest archive record')
         require(normal(home.articles[0]['headline']) == normal(articles[0]['headline'])
@@ -271,8 +307,8 @@ def verify(root):
             details.append((detail, url))
             schema = page_metadata(detail, prefix, path, lang, 'NewsArticle')
             verify_news_styles(detail)
-            require('class="rd-flash"' not in detail.markup,f'{detail.path}: homepage R&D strip duplicated into article')
-            require('class="home topic-page news-detail-page"' in detail.markup, f'{detail.path}: missing reading layout')
+            require('class="rd-flash' not in detail.markup,f'{detail.path}: homepage R&D strip duplicated into article')
+            require({'home','topic-page','news-detail-page'} <= set(re.search(r'<body class="([^"]+)"',detail.markup).group(1).split()), f'{detail.path}: missing reading layout')
             require(len(detail.articles) == 1 and detail.articles[0]['kind'] == 'research-news',
                     f'{detail.path}: expected exactly one full news article')
             full = detail.articles[0]
@@ -326,3 +362,4 @@ if __name__ == '__main__':
         verify(Path(sys.argv[1] if len(sys.argv) > 1 else '_site'))
     except (OSError, ValueError, TypeError, ElementTree.ParseError) as exc:
         sys.exit(f'News verification failed: {exc}')
+

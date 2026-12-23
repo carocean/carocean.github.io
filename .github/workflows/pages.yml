@@ -67,7 +67,7 @@ jobs:
           python3 -c 'import xml.etree.ElementTree as E; r=E.parse("_site/sitemap.xml").getroot(); ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9","h":"http://www.w3.org/1999/xhtml"}; u=r.findall("s:url",ns); assert len(u)==len({x.find("s:loc",ns).text for x in u}); assert len(u[0].findall("h:link",ns))==3 and len(u[1].findall("h:link",ns))==3'
           for home in _site/index.html _site/zh/index.html; do
             grep -F 'class="research-figure"' "$home"
-            python3 -c 'import sys; s=open(sys.argv[1]).read(); ids=["vision","findings","research","theory","engineering","roadmap","software","evidence","philosophy","about","publications","updates"]; p=[s.index(chr(105)+chr(100)+chr(61)+chr(34)+x+chr(34)) for x in ids]; assert p==sorted(p)' "$home"
+            python3 -c 'import sys; s=open(sys.argv[1]).read(); ids=(["updates","engineering","roadmap","software","vision","research","theory","findings","evidence","philosophy","about","publications"] if "portal-v19.css" in s else ["vision","findings","research","theory","engineering","roadmap","software","evidence","philosophy","about","publications","updates"]); p=[s.index(chr(105)+chr(100)+chr(61)+chr(34)+x+chr(34)) for x in ids]; assert p==sorted(p)' "$home"
             grep -F 'id="philosophy"' "$home"
             test "$(grep -o 'class="findings-grid"' "$home" | wc -l)" -eq 1
             grep -F 'cj.studio.osm.dnet' "$home" >/dev/null
@@ -86,6 +86,10 @@ jobs:
             grep -F "https://carocean.github.io/zh/$p" _site/sitemap.xml >/dev/null
           done
           python3 deployment/scripts/verify-news.py _site
+          if test -f source/website/verify_portal.py; then
+            python3 source/website/verify_portal.py _site --base https://carocean.github.io
+          fi
+          python3 source/website/verify_discovery.py _site https://carocean.github.io
           test "$(grep -o 'class="section-entry"' _site/index.html | wc -l)" -eq 11
           test "$(grep -o 'class="section-entry"' _site/zh/index.html | wc -l)" -eq 11
           grep -F 'href="https://carocean.github.io/"' _site/index.html
@@ -125,3 +129,4 @@ jobs:
         with:
           path: deployment/.indexnow-state/accepted.json
           key: indexnow-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
