@@ -48,4 +48,6 @@ The homepage artwork opens S1 directly without an overlaid 360-degree button. / 
 
 Returning from the S1 viewer no longer adds a focus frame around the artwork; keyboard navigation retains a focus indicator in its caption. / 从 S1 三维展示返回时场图不再出现焦点边框，键盘导航保留图注提示。
 
-Source revision: [721eb7d](https://github.com/carocean/cj.studio.self-manifestation/commit/721eb7dd58c0cd5c4d25ea0794fcd41399c512bf).
+Page-specific social share covers prioritize the page's own primary illustration; pages without a suitable image use the S1 portrait. / 分享封面优先使用当前页正文配图，无合适图片时使用 S1 形象。
+
+Source revision: [1bca675](https://github.com/carocean/cj.studio.self-manifestation/commit/1bca675cae1fbd21cb1d35acf4f691bfdb43a832).

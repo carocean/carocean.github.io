@@ -33,10 +33,14 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Install Pandoc
         run: sudo apt-get update && sudo apt-get install -y pandoc
+      - name: Install share image build dependency
+        run: |
+          python3 -m venv .website-venv
+          .website-venv/bin/pip install -r source/website/requirements.txt
       - name: Generate root-domain static HTML
         env:
           SITE_URL: https://carocean.github.io
-        run: python3 source/website/build.py source _site
+        run: .website-venv/bin/python source/website/build.py source _site
       - name: Verify root site
         run: |
           test -s _site/index.html
