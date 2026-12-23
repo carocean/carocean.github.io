@@ -54,4 +54,6 @@ The progress tree uses a single stage-level timeline with circle stage nodes, sm
 
 The share button sends the page title, summary and canonical URL. When native sharing is unavailable, it copies all three as plain text. / 分享按钮将本页标题、摘要和正式链接交给系统。浏览器不支持系统分享时，可一次复制这三项内容。
 
-Source revision: [0cc1f19](https://github.com/carocean/cj.studio.self-manifestation/commit/0cc1f19b5f23f23e5ba4208288fec19b83921a02).
+The build checks the share button, script, summary and canonical URL on every public page and both S1 viewers. Chapter excerpts skip the series title and version. / 每次构建都校验所有公开页及中英文 S1 展示页的分享按钮、脚本、摘要和正式链接。篇章摘要从正文摘取，跳过篇名与版本号。
+
+Source revision: [600ac02](https://github.com/carocean/cj.studio.self-manifestation/commit/600ac0207dca1db0f8286a52d5151fd878e2a910).
