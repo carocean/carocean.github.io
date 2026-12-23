@@ -1,36 +1,70 @@
 name: Publish official On Self-Manifestation website
 on:
   workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Optional current source main SHA. Leave blank for a full rebuild.
+        required: false
+        type: string
   push:
     branches: [main]
   schedule:
     - cron: '23 */6 * * *'
+    - cron: '7,17,27,37,47,57 * * * *'
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
+  queue: max
 jobs:
-  publish:
+  plan:
+    if: github.repository == 'carocean/carocean.github.io' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      source: ${{ steps.resolve.outputs.source }}
+      build: ${{ steps.resolve.outputs.build }}
     steps:
       - name: Checkout deployment checks
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: deployment
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - name: Resolve trusted public main and check the deployed version
+        id: resolve
+        env:
+          REQUESTED_SHA: ${{ inputs.source_sha }}
+          CRON: ${{ github.event.schedule }}
+        run: python3 deployment/scripts/release.py plan
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      attempt: ${{ steps.artifacts.outputs.attempt }}
+    env:
+      SOURCE_SHA: ${{ needs.plan.outputs.source }}
+      REQUESTED_SHA: ${{ inputs.source_sha }}
+      CRON: ${{ github.event.schedule }}
+    steps:
+      - name: Checkout deployment checks
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: deployment
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: carocean/cj.studio.self-manifestation
-          ref: main
+          ref: ${{ needs.plan.outputs.source }}
           path: source
           persist-credentials: false
-      - uses: actions/configure-pages@v5
+      - name: Verify both checkouts before executing source
+        run: python3 deployment/scripts/release.py check
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: Install Pandoc
         run: sudo apt-get update && sudo apt-get install -y pandoc
       - name: Install share image build dependency
@@ -103,8 +137,10 @@ jobs:
           grep -F 'background:rgba(246,248,248,.40)' _site/back-to-top-v2.css >/dev/null
           test -s _site/back-to-top-v1.js
           python3 -c 'from pathlib import Path; pages=list(Path("_site").rglob("*.html")); assert pages; assert all(p.read_text().count("data-back-to-top")==1 and "back-to-top-v1.js" in p.read_text() and "back-to-top-v2.css" in p.read_text() for p in pages)'
+      - name: Record build version outside canonical HTML
+        run: python3 deployment/scripts/release.py stamp
       - name: Restore last accepted IndexNow URL hashes
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         continue-on-error: true
         with:
           path: deployment/.indexnow-state/accepted.json
@@ -113,22 +149,71 @@ jobs:
             indexnow-state-v1-
       - name: Prepare search-engine update and public verification key
         run: python3 deployment/scripts/indexnow.py prepare _site deployment/.indexnow-state
-      - uses: actions/upload-pages-artifact@v3
+      - name: Stage IndexNow data outside the Pages artifact
+        run: cp deployment/.indexnow-state/pending.json pending.json
+      - name: Transfer only the pending IndexNow manifest
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          path: pending.json
+          name: indexnow-pending-${{ github.run_attempt }}
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: _site
           name: github-pages-${{ github.run_attempt }}
-      - uses: actions/deploy-pages@v4
+      - name: Remember the producing attempt for partial reruns
+        id: artifacts
+        run: echo "attempt=${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout deployment checks
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: deployment
+          persist-credentials: false
+      - name: Recheck both main branches immediately before deployment
+        env:
+          SOURCE_SHA: ${{ needs.plan.outputs.source }}
+        run: python3 deployment/scripts/release.py guard
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         id: deployment
         with:
-          artifact_name: github-pages-${{ github.run_attempt }}
+          artifact_name: github-pages-${{ needs.build.outputs.attempt }}
 
+  indexnow:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout deployment checks
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: deployment
+          persist-credentials: false
+      - name: Retrieve pending data from the same build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: indexnow-pending-${{ needs.build.outputs.attempt }}
+          path: deployment/.indexnow-state
       - name: Submit changed public canonical URLs to IndexNow
         id: indexnow
         continue-on-error: true
         run: python3 deployment/scripts/indexnow.py submit deployment/.indexnow-state
       - name: Cache accepted IndexNow URL hashes
         if: steps.indexnow.outputs.accepted == 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         continue-on-error: true
         with:
           path: deployment/.indexnow-state/accepted.json
