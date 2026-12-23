@@ -50,6 +50,6 @@ Returning from the S1 viewer no longer adds a focus frame around the artwork; ke
 
 Page-specific social share covers prioritize the page's own primary illustration; pages without a suitable image use the S1 portrait. / 分享封面优先使用当前页正文配图，无合适图片时使用 S1 形象。
 
-The progress tree retains a single stage-level trunk and removes redundant internal connectors. Stage headings and milestones use the stage-level text alignment, distinct from indented task rows. Both bilingual dated records include the full micro-core milestone definition; current-stage dashboard and dated R&D statuses are unchanged. / 点亮工程进度保留外层主线，去除内层连接线，阶段标题与里程碑处于阶段层级，子条目缩进；两版完整呈现微核成的里程碑定义，顶部进度栏及历史研发状态保持不变。
+The progress tree uses a single stage-level timeline with circle stage nodes, smaller task status dots, and diamond milestone nodes. Milestones are independent stage-end checkpoints with complete bilingual wording. The current-stage dashboard and all dated R&D statuses are unchanged. / 点亮工程进度采用单条阶段主线，大圆点表示阶段，小圆点表示研发条目，菱形表示独立的阶段里程碑节点；保留完整中英文里程碑定义、顶部进度栏及历史研发状态。
 
-Source revision: [ff43125](https://github.com/carocean/cj.studio.self-manifestation/commit/ff43125516a412a620e85d959da252d5792ad06f).
+Source revision: [d031827](https://github.com/carocean/cj.studio.self-manifestation/commit/d031827e4af9d62a73b10f46bc4f5effaebbfbbd).
