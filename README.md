@@ -50,4 +50,6 @@ Returning from the S1 viewer no longer adds a focus frame around the artwork; ke
 
 Page-specific social share covers prioritize the page's own primary illustration; pages without a suitable image use the S1 portrait. / 分享封面优先使用当前页正文配图，无合适图片时使用 S1 形象。
 
-Source revision: [1bca675](https://github.com/carocean/cj.studio.self-manifestation/commit/1bca675cae1fbd21cb1d35acf4f691bfdb43a832).
+The progress tree now retains a single stage-level trunk and removes redundant internal connectors. Stage headings, tasks, and milestones share a single text alignment; the current-stage dashboard and dated research data remain unchanged. / 点亮工程进度保留外层主线，去除内层连接线，阶段标题、条目及里程碑文字左齐，顶部当前进度栏及研发数据保持不变。
+
+Source revision: [eeb2be9](https://github.com/carocean/cj.studio.self-manifestation/commit/eeb2be9c7775d1b225a0c094b5a89006ce8596d3).
