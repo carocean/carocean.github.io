@@ -154,31 +154,30 @@ def verify_category_nav(page, prefix, active=None):
 def verify_rd_flash(home, articles, prefix, lang):
     latest=next((a for a in articles if a['category']=='development'),None)
     banners=re.findall(r'<aside class="rd-flash(?: [^"]*)?"[^>]*>.*?</aside>',home.markup,re.S)
-    require(len(banners)==(1 if latest else 0),f'{home.path}: wrong number of latest R&D strips')
+    portal='portal-v19.css' in home.markup
+    require(len(banners)==(1 if (articles if portal else latest) else 0),f'{home.path}: wrong number of latest R&D strips')
     require(any(h and urlsplit(h).path.endswith('/rd-flash-v2.css') or h=='rd-flash-v2.css' for h in home.stylesheets),f'{home.path}: R&D strip stylesheet missing')
-    if latest is None:
+    if not banners:
         return
     flash=banners[0]
     require('</header>' in home.markup and home.markup.index('</header>')<home.markup.index(flash)<home.markup.index('<section class="hero">'),f'{home.path}: R&D strip must appear between navigation and hero')
     if 'portal-v19.css' in home.markup:
-        expected=[articles[0]]
-        for category in ('news','development'):
-            article=next((a for a in articles if a['category']==category),None)
-            if article is not None and article not in expected:
-                expected.append(article)
+        # Permanent editorial rule: latest development leads, even when general news is newer.
+        news=next((a for a in articles if a['category']=='news'),None)
+        expected=[article for article in (latest,news) if article is not None]
         links=re.findall(r'<a\b([^>]*)>(.*?)</a>',flash,re.S)
         require(len(links)==len(expected),f'{home.path}: wrong number of rotating updates')
         require(flash.count('data-announcement-prev')==1 and flash.count('data-announcement-next')==1, f'{home.path}: missing/duplicate manual controls')
         for index,((attrs,body),article) in enumerate(zip(links,expected)):
             dest=BASE+prefix+detail_path(article['id'])
-            require(re.findall(r'\bhref="([^"]+)"',attrs)==[dest] and 'data-announcement-item' in attrs, f'{home.path}: announcement direct link mismatch')
+            require(re.findall(r'\bhref="([^"]+)"',attrs)==[dest] and 'data-announcement-item' in attrs, f'{home.path}: announcement order must prioritize latest R&D, then latest general news')
             require(bool(re.search(r'\s hidden(?:\s|$)',attrs,re.X)) == (index>0),f'{home.path}: wrong initial announcement visibility')
             require(re.findall(r'<time datetime="([^"]+)"',body)==article['dates'],f'{home.path}: announcement date mismatch')
             title=re.search(r'<span class="rd-flash-title">(.*?) <span aria-hidden="true">↗</span></span>',body,re.S)
             require(title is not None and normal(html.unescape(title.group(1)))==normal(article['headline']),f'{home.path}: announcement headline mismatch')
             label=('研发快讯' if lang=='zh-CN' else 'R&D update') if article['category']=='development' else ('新闻' if lang=='zh-CN' else 'News')
             require(f'<strong class="rd-flash-label">{html.escape(label)}</strong>' in body or f'<strong class="rd-flash-label">{label}</strong>' in body,f'{home.path}: wrong announcement category label')
-        print(f'{lang}: rotating news and latest R&D strip verified ({len(expected)} updates)')
+        print(f'{lang}: R&D-first announcement strip verified ({len(expected)} updates)')
         return
     dest=BASE+prefix+detail_path(latest['id'])
     require(re.findall(r'<a [^>]*href="([^"]+)"',flash)==[dest],f'{home.path}: R&D strip must link directly to latest development article')
