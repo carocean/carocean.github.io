@@ -52,4 +52,6 @@ Page-specific social share covers prioritize the page's own primary illustration
 
 The progress tree uses a single stage-level timeline with circle stage nodes, smaller task status dots, and diamond milestone nodes. Milestones are independent stage-end checkpoints with complete bilingual wording. The current-stage dashboard and all dated R&D statuses are unchanged. / 点亮工程进度采用单条阶段主线，大圆点表示阶段，小圆点表示研发条目，菱形表示独立的阶段里程碑节点；保留完整中英文里程碑定义、顶部进度栏及历史研发状态。
 
-Source revision: [d031827](https://github.com/carocean/cj.studio.self-manifestation/commit/d031827e4af9d62a73b10f46bc4f5effaebbfbbd).
+The share button sends the page title, summary and canonical URL. When native sharing is unavailable, it copies all three as plain text. / 分享按钮将本页标题、摘要和正式链接交给系统。浏览器不支持系统分享时，可一次复制这三项内容。
+
+Source revision: [0cc1f19](https://github.com/carocean/cj.studio.self-manifestation/commit/0cc1f19b5f23f23e5ba4208288fec19b83921a02).
