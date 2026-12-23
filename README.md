@@ -35,3 +35,11 @@ The engineering introduction presents the Self-Manifestation Lighting Project an
 - The builder mirrors reciprocal English/Chinese `hreflang` links into the sitemap and derives research-update `lastmod` dates from actual dated records and the explicit metadata revision date, rather than the build timestamp.
 - The official Pages workflow verifies the sitemap and homepage news contracts. After deployment it publishes the required public IndexNow key file and notifies IndexNow only of new, changed or removed canonical HTML URLs. Accepted URL hashes are cached; unchanged scheduled rebuilds do not send duplicate notifications. Only public URL strings—not source files or model data—are submitted. HTTP 200/202 acknowledges receipt, not search indexing.
 - Google Search Console sitemap/URL Inspection remains a separate ownership-verified action. An indexing request does not guarantee inclusion.
+
+## S1 interactive exhibition / S1 三维展示
+
+The bilingual homepage presents the approved S1 conceptual artwork within the field. Select the figure to explore its actual 3D visual mesh with rotation and zoom; geometry is loaded only when requested. This is a conceptual visual representation, not a claim that an engineered self-manifesting being has been realized.
+
+中英文首页采用已确认的 S1 与场融合概念图；点击人物可进入真实三维网格展示，自由旋转、缩放。模型仅在打开展示时加载。
+
+Source revision: [c7555d7](https://github.com/carocean/cj.studio.self-manifestation/commit/c7555d77471db0cdb9fa259c9701a73610399df2).
