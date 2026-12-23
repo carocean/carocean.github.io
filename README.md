@@ -42,4 +42,6 @@ The bilingual homepage presents the approved S1 conceptual artwork within the fi
 
 中英文首页采用已确认的 S1 与场融合概念图；点击人物可进入真实三维网格展示，自由旋转、缩放。模型仅在打开展示时加载。
 
-Source revision: [c7555d7](https://github.com/carocean/cj.studio.self-manifestation/commit/c7555d77471db0cdb9fa259c9701a73610399df2).
+The field illustration now preserves its full source aspect ratio on mobile and desktop; the S1 viewer uses registered intermediate projections and avoids conflicting facial textures. / 首屏场图保持完整比例，三维展示改用配准后的过渡贴图以减轻面部重影。
+
+Source revision: [67e8485](https://github.com/carocean/cj.studio.self-manifestation/commit/67e84852b70c5b6296e44f316d12af473327a165).
