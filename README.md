@@ -46,4 +46,6 @@ The field illustration now preserves its full source aspect ratio on mobile and 
 
 The homepage artwork opens S1 directly without an overlaid 360-degree button. / 点击首屏 S1 场图即可进入三维展示，不再显示独立按钮。
 
-Source revision: [3862979](https://github.com/carocean/cj.studio.self-manifestation/commit/386297988c0c2796621ffb13b2d94dcc4d93e8d3).
+Returning from the S1 viewer no longer adds a focus frame around the artwork; keyboard navigation retains a focus indicator in its caption. / 从 S1 三维展示返回时场图不再出现焦点边框，键盘导航保留图注提示。
+
+Source revision: [721eb7d](https://github.com/carocean/cj.studio.self-manifestation/commit/721eb7dd58c0cd5c4d25ea0794fcd41399c512bf).
