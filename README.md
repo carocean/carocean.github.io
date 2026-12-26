@@ -8,7 +8,7 @@ Official bilingual website of On Self-Manifestation (自显论) by Xiangbin Zhao
 
 The website presents the research project’s theory, formal framework, engineering work and bilingual publications.
 
-Latest news: [In the AI Era, Self-Manifestation Opens a Different Engineering Path](https://carocean.github.io/news/2026-12-22-ai-engineering.html) · [AI时代，自显论正在开辟另一条工程路线](https://carocean.github.io/zh/news/2026-12-22-ai-engineering.html).
+Latest news: [If AI Is Already So Powerful, Why the Lighting Project?](https://carocean.github.io/news/2026-12-25-why-lighting.html) · [AI 已经如此强大，为什么还要“点亮”？](https://carocean.github.io/zh/news/2026-12-25-why-lighting.html).
 
 Latest R&D update: [cjm3 v1.11](https://carocean.github.io/news/2026-12-20-cjm3-v111.html) · [科研动态（中文）](https://carocean.github.io/zh/news/2026-12-20-cjm3-v111.html).
 
