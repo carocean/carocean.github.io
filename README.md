@@ -12,7 +12,7 @@ The website presents the research project’s theory, formal framework, engineer
 
 Latest news: [If AI Is Already So Powerful, Why the Lighting Project?](https://carocean.github.io/news/2026-12-25-why-lighting.html) · [AI 已经如此强大，为什么还要“点亮”？](https://carocean.github.io/zh/news/2026-12-25-why-lighting.html).
 
-Latest R&D update: [cjm3 v1.11](https://carocean.github.io/news/2026-12-20-cjm3-v111.html) · [科研动态（中文）](https://carocean.github.io/zh/news/2026-12-20-cjm3-v111.html).
+Latest R&D update: [CJM3 v1.22 · Attention and switching](https://carocean.github.io/news/2026-12-26-cjm3-v122.html) · [CJM3 v1.22 · 专注与转移](https://carocean.github.io/zh/news/2026-12-26-cjm3-v122.html).
 
 Research updates are organized into [News](https://carocean.github.io/news-general.html) / [新闻](https://carocean.github.io/zh/news-general.html) and [R&D Updates](https://carocean.github.io/news-development.html) / [研发进展](https://carocean.github.io/zh/news-development.html). General news is editorial and does not carry an experimental progress snapshot.
 
