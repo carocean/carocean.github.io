@@ -8,7 +8,7 @@ Official bilingual website of On Self-Manifestation (自显论) by Xiangbin Zhao
 
 The website presents the research project’s theory, formal framework, engineering work and bilingual publications.
 
-**v0.9.0** · [Zenodo DOI](https://doi.org/10.5281/zenodo.25671812) · [The Field Guidance Group Form](https://carocean.github.io/en/07-engineering/field-guidance/00-master-map.html) · [场引组式](https://carocean.github.io/zh/07-engineering/field-guidance/00-master-map.html)
+**v0.9.0** · [中文 PDF](https://doi.org/10.5281/zenodo.25672216) · [English PDF](https://doi.org/10.5281/zenodo.25672217) · [Markdown DOI](https://doi.org/10.5281/zenodo.25671812) · [The Field Guidance Group Form](https://carocean.github.io/en/07-engineering/field-guidance/00-master-map.html) · [场引组式](https://carocean.github.io/zh/07-engineering/field-guidance/00-master-map.html)
 
 Latest news: [If AI Is Already So Powerful, Why the Lighting Project?](https://carocean.github.io/news/2026-12-25-why-lighting.html) · [AI 已经如此强大，为什么还要“点亮”？](https://carocean.github.io/zh/news/2026-12-25-why-lighting.html).
 
