@@ -18,6 +18,8 @@ Latest R&D update: [CJM3 v1.22 · Lighting achieved, micro-core assessment pendi
 
 Research updates are organized into [News](https://carocean.github.io/news-general.html) / [新闻](https://carocean.github.io/zh/news-general.html) and [R&D Updates](https://carocean.github.io/news-development.html) / [研发进展](https://carocean.github.io/zh/news-development.html). General news is editorial and does not carry an experimental progress snapshot.
 
+The CJM3 v1.22 snapshot distinguishes the ongoing review of the micro-core from the milestone awaiting assessment. Attention test counts are reported separately from project progress.
+
 Each bilingual R&D update includes a dated five-stage tree of **Lighting Project Progress** (点亮工程进度) for the **Self-Manifestation Lighting Project** snapshot: theoretical foundations, field substrate, micro-core, field growth and superhuman stage.
 
 The dated public roadmap uses an author-approved dashboard and single-column progress tree on mobile and desktop, with accessible progress labels.
