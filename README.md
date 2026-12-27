@@ -12,13 +12,13 @@ The website presents the research project’s theory, formal framework, engineer
 
 Latest news: [If AI Is Already So Powerful, Why the Lighting Project?](https://carocean.github.io/news/2026-12-25-why-lighting.html) · [AI 已经如此强大，为什么还要“点亮”？](https://carocean.github.io/zh/news/2026-12-25-why-lighting.html).
 
-Latest R&D update: [CJM3 v1.22 · Lighting achieved, micro-core assessment pending](https://carocean.github.io/news/2026-12-26-cjm3-v122.html) · [CJM3 v1.22 · 点亮已成，微核整体待核定](https://carocean.github.io/zh/news/2026-12-26-cjm3-v122.html).
+Latest R&D update: [CJM3 v1.22 · Micro-core complete, field growth begins](https://carocean.github.io/news/2026-12-26-cjm3-v122.html) · [CJM3 v1.22 · 微核成，进入自显场生长阶段](https://carocean.github.io/zh/news/2026-12-26-cjm3-v122.html).
 
 [CJM3 0.10.1 · 15-second synchronized observatory replay / 观测台同步回放](https://carocean.github.io/images/website/cjm3-v122-observatory.mp4)
 
 Research updates are organized into [News](https://carocean.github.io/news-general.html) / [新闻](https://carocean.github.io/zh/news-general.html) and [R&D Updates](https://carocean.github.io/news-development.html) / [研发进展](https://carocean.github.io/zh/news-development.html). General news is editorial and does not carry an experimental progress snapshot.
 
-The CJM3 v1.22 snapshot distinguishes the ongoing review of the micro-core from the milestone awaiting assessment. Attention test counts are reported separately from project progress.
+The CJM3 v1.22 snapshot records the author-confirmed third milestone, micro-core completion. The five-stage public plan retains its original 24 tasks. The next milestone is completion of the self-manifestation field.
 
 Each bilingual R&D update includes a dated five-stage tree of **Lighting Project Progress** (点亮工程进度) for the **Self-Manifestation Lighting Project** snapshot: theoretical foundations, field substrate, micro-core, field growth and superhuman stage.
 
@@ -28,7 +28,7 @@ The v1.11 research article and its progress snapshot include the corrected compe
 
 The public roadmap now distinguishes the micro-core milestone from subsequent field growth. Inner observation follows observation-domain growth in the micro-core stage.
 
-The home roadmap now uses the same five milestone definitions as the research-news progress tree and highlights the current micro-core stage.
+The home roadmap now uses the same five milestone definitions as the research-news progress tree and highlights the field growth stage.
 
 The engineering introduction presents the Self-Manifestation Lighting Project and its five-stage growth pathway on both the homepage and the engineering topic page.
 
