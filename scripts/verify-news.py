@@ -210,7 +210,20 @@ def verify(root):
         for path in ('','research-theory.html','research-engineering.html','news.html','news-general.html','news-development.html'):
             u=BASE+prefix+path
             require(set(alternates.get(u,{})) >= {'en','zh-CN'},f'sitemap: missing bilingual links: {u}')
-    require((root/'robots.txt').read_text(encoding='utf-8').splitlines()==['User-agent: *','Allow: /','Sitemap: '+BASE+'sitemap.xml'],'robots.txt: wrong crawl rules/sitemap')
+    expected_robots = ['User-agent: *', 'Allow: /', 'Sitemap: '+BASE+'sitemap.xml']
+    core_path = root/'sitemap-core.xml'
+    if core_path.is_file():
+        expected_robots.append('Sitemap: '+BASE+'sitemap-core.xml')
+        core_entries = ElementTree.parse(core_path).findall('s:url', NS)
+        core_expected = {BASE, BASE+'zh/', BASE+'overview.html', BASE+'zh/overview.html'}
+        core_by_url = {e.find('s:loc', NS).text:ElementTree.tostring(e) for e in core_entries}
+        full_by_url = {e.find('s:loc', NS).text:ElementTree.tostring(e) for e in entries}
+        require(len(core_entries)==4 and set(core_by_url)==core_expected,
+                'core sitemap: expected four official entry pages')
+        require(all(full_by_url.get(u)==core_by_url[u] for u in core_expected),
+                'core sitemap: entry differs from complete sitemap')
+    require((root/'robots.txt').read_text(encoding='utf-8').splitlines()==expected_robots,
+            'robots.txt: wrong crawl rules/sitemap')
 
     require(len(locations) == len(set(locations)), 'sitemap: duplicate URLs')
     expected_news_urls = set()
