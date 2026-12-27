@@ -14,7 +14,7 @@ The website presents the research project’s theory, formal framework, engineer
 
 [Field Guidance resources](https://carocean.github.io/en/07-engineering/field-guidance/54.html) · [场引组式资源](https://carocean.github.io/zh/07-engineering/field-guidance/54.html) · 198 source-code items and 197 test results across 53 form-texts.
 
-Latest news: [If AI Is Already So Powerful, Why the Lighting Project?](https://carocean.github.io/news/2026-12-25-why-lighting.html) · [AI 已经如此强大，为什么还要“点亮”？](https://carocean.github.io/zh/news/2026-12-25-why-lighting.html).
+Latest news: [The Field Guidance Group Form: Toward Self-Guided Growth in Intelligent Systems](https://carocean.github.io/news/2026-12-26-field-guidance.html) · [《场引组式》正式发布：如何让智能系统学会引导自身生长？](https://carocean.github.io/zh/news/2026-12-26-field-guidance.html).
 
 Latest R&D update: [CJM3 v1.22 · Micro-core complete, field growth begins](https://carocean.github.io/news/2026-12-26-cjm3-v122.html) · [CJM3 v1.22 · 微核成，进入自显场生长阶段](https://carocean.github.io/zh/news/2026-12-26-cjm3-v122.html).
 
@@ -66,4 +66,4 @@ The share button sends the page title, summary and canonical URL. When native sh
 
 The build checks the share button, script, summary and canonical URL on every public page and both S1 viewers. Chapter excerpts skip the series title and version. / 每次构建都校验所有公开页及中英文 S1 展示页的分享按钮、脚本、摘要和正式链接。篇章摘要从正文摘取，跳过篇名与版本号。
 
-Source revision: [600ac02](https://github.com/carocean/cj.studio.self-manifestation/commit/600ac0207dca1db0f8286a52d5151fd878e2a910).
+Source revision: [949e355](https://github.com/carocean/cj.studio.self-manifestation/commit/949e3555ad3cf804b4f5b99b44aae5d40540fc0f).
