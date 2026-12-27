@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the bilingual news output contract without pinning a date or headline."""
 import json
+import hashlib
 import html
 import re
 import sys
@@ -210,6 +211,24 @@ def verify(root):
         for path in ('','research-theory.html','research-engineering.html','news.html','news-general.html','news-development.html'):
             u=BASE+prefix+path
             require(set(alternates.get(u,{})) >= {'en','zh-CN'},f'sitemap: missing bilingual links: {u}')
+    # Public reproduction pages share the same language and discovery contract.
+    report_name = 'field-guidance-reproduction.html'
+    kit = 'downloads/FieldGuidance_Reproduction_1.0.0.zip'
+    digest = hashlib.sha256((root/kit).read_bytes()).hexdigest()
+    for prefix,lang in LANGUAGES:
+        report_url = BASE+prefix+report_name
+        chapter = BASE+('zh/' if prefix else 'en/')+'07-engineering/field-guidance/54.html'
+        require(set(alternates.get(report_url,{})) >= {'en','zh-CN'}, 'Missing bilingual reproduction report')
+        report = (root/prefix/report_name).read_text(encoding='utf-8')
+        require(digest in report and BASE+kit in report and
+                all('id="r'+i+'"' in report for i in '067 071 093 097 368 378 392 394'.split()),
+                'Incomplete reproduction report or kit digest mismatch: '+report_url)
+        for url in (BASE+prefix, BASE+prefix+'research-engineering.html', chapter):
+            rel = url[len(BASE):]
+            markup = (root/(rel+'index.html' if url.endswith('/') else rel)).read_text(encoding='utf-8')
+            links = {urljoin(url,html.unescape(h)) for h in re.findall(r'<a\b[^>]* href="([^"]+)"',markup)}
+            require({BASE+kit,report_url} <= links, 'Missing Field Guidance download or report: '+url)
+    print('Field Guidance: 2 reports, 6 entry pages, ZIP SHA-256 '+digest)
     expected_robots = ['User-agent: *', 'Allow: /', 'Sitemap: '+BASE+'sitemap.xml']
     core_path = root/'sitemap-core.xml'
     if core_path.is_file():
