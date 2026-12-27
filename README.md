@@ -22,11 +22,11 @@ Latest R&D update: [CJM3 v1.22 · Micro-core complete, field growth begins](http
 
 Research updates are organized into [News](https://carocean.github.io/news-general.html) / [新闻](https://carocean.github.io/zh/news-general.html) and [R&D Updates](https://carocean.github.io/news-development.html) / [研发进展](https://carocean.github.io/zh/news-development.html). General news is editorial and does not carry an experimental progress snapshot.
 
-The CJM3 v1.22 snapshot records the author-confirmed third milestone, micro-core completion. The [engineering page](https://carocean.github.io/research-engineering.html) and the [public roadmap](https://carocean.github.io/zh/#roadmap) list four engineering foundations — Computation, Field-Concretization, Field-Induction and Field Guidance — as part of a five-stage plan with 25 items. The next milestone is completion of the self-manifestation field.
+CJM3 v1.22 marks the third milestone of the Lighting Project, completion of the micro-core. The [engineering page](https://carocean.github.io/research-engineering.html) and the [public roadmap](https://carocean.github.io/zh/#roadmap) list four engineering foundations — Computation, Field-Concretization, Field-Induction and Field Guidance — as part of a five-stage plan with 25 items. The next milestone is completion of the self-manifestation field.
 
 Each bilingual R&D update includes a dated five-stage tree of **Lighting Project Progress** (点亮工程进度) for the **Self-Manifestation Lighting Project** snapshot: theoretical foundations, field substrate, micro-core, field growth and superhuman stage.
 
-The dated public roadmap uses an author-approved dashboard and single-column progress tree on mobile and desktop, with accessible progress labels.
+The dated public roadmap uses a dashboard and single-column progress tree on mobile and desktop, with accessible progress labels.
 
 The v1.11 research article and its progress snapshot include the corrected competitive-condition results, assessment criteria and mainline integration status.
 
