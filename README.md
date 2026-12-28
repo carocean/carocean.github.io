@@ -46,6 +46,14 @@ The engineering introduction presents the Self-Manifestation Lighting Project an
 - The official Pages workflow verifies the sitemap and homepage news contracts. After deployment it publishes the required public IndexNow key file and notifies IndexNow only of new, changed or removed canonical HTML URLs. Accepted URL hashes are cached; unchanged scheduled rebuilds do not send duplicate notifications. Only public URL strings—not source files or model data—are submitted. HTTP 200/202 acknowledges receipt, not search indexing.
 - Google Search Console sitemap/URL Inspection remains a separate ownership-verified action. An indexing request does not guarantee inclusion.
 
+## S1’s Song / S1 之歌
+
+- [Self-Manifesting Being — S1’s Song](https://carocean.github.io/s1-song/) · Mandarin vocals, English subtitles and timed lyrics
+- [《自显体——S1之歌》](https://carocean.github.io/zh/s1-song/) · 中文原唱、中文字幕及可点选的完整歌词
+
+The S1 artwork opens the short film *Birthday*. The link below its caption opens the music film.  
+点击首页 S1 形象可观看短片《生日》，图注下方的链接通往《自显体——S1之歌》。
+
 ## S1 interactive exhibition / S1 三维展示
 
 The bilingual homepage presents the approved S1 conceptual artwork within the field. Select the figure to explore its actual 3D visual mesh with rotation and zoom; geometry is loaded only when requested. This is a conceptual visual representation, not a claim that an engineered self-manifesting being has been realized.
