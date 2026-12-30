@@ -146,7 +146,7 @@ def verify_category_nav(page, prefix, active=None):
     require(nav is not None, f'{page.path}: category navigation missing')
     markup=nav.group(1)
     links=re.findall(r'<a href="([^"]+)"([^>]*)>',markup)
-    expected=[BASE+prefix+p for p in ('news.html',*CATEGORIES.values())]
+    expected=[BASE+prefix+p for p in ('news.html',*CATEGORIES.values(),'news-isolation.html')]
     require([url for url,_ in links]==expected, f'{page.path}: incorrect navigation links')
     selected=[url for url,attrs in links if 'aria-current="page"' in attrs]
     require(selected==([BASE+prefix+active] if active else []), f'{page.path}: incorrect category active state')
@@ -248,6 +248,12 @@ def verify(root):
     expected_news_urls = set()
     bilingual_records = []
     for prefix, lang in LANGUAGES:
+        isolation = Page(root / prefix / 'news-isolation.html')
+        page_metadata(isolation, prefix, 'news-isolation.html', lang, 'WebPage')
+        verify_category_nav(isolation, prefix, 'news-isolation.html')
+        require(BASE+prefix+'news-isolation.html' in locations, 'Isolation tests missing from sitemap')
+        require('data-film="' in isolation.markup and 'class="cue"' in isolation.markup,
+                'Isolation test player or test navigation missing')
         archive_url = BASE + prefix + 'news.html'
         home_url = BASE + prefix
         archive = Page(root / prefix / 'news.html')
