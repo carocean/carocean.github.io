@@ -65,12 +65,13 @@ jobs:
       - name: Verify both checkouts before executing source
         run: python3 deployment/scripts/release.py check
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - name: Install Pandoc
-        run: sudo apt-get update && sudo apt-get install -y pandoc
-      - name: Install share image build dependency
+      - name: Install Pandoc and CJK fonts
+        run: sudo apt-get update && sudo apt-get install -y pandoc fonts-noto-cjk
+      - name: Install build and browser dependencies
         run: |
           python3 -m venv .website-venv
-          .website-venv/bin/pip install -r source/website/requirements.txt
+          .website-venv/bin/pip install -r source/website/requirements.txt playwright==1.62.0
+          .website-venv/bin/python -m playwright install --with-deps --only-shell chromium
       - name: Generate root-domain static HTML
         env:
           SITE_URL: https://carocean.github.io
@@ -124,9 +125,7 @@ jobs:
             grep -F "https://carocean.github.io/zh/$p" _site/sitemap.xml >/dev/null
           done
           python3 deployment/scripts/verify-news.py _site
-          if test -f source/website/verify_portal.py; then
-            python3 source/website/verify_portal.py _site --base https://carocean.github.io
-          fi
+          .website-venv/bin/python source/website/verify_portal.py _site --base https://carocean.github.io --browser
           python3 source/website/verify_discovery.py _site https://carocean.github.io
           test "$(grep -o 'class="section-entry"' _site/index.html | wc -l)" -eq 11
           test "$(grep -o 'class="section-entry"' _site/zh/index.html | wc -l)" -eq 11
