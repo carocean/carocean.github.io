@@ -134,6 +134,8 @@ def date_and_id(article, where):
 
 
 def detail_path(identifier):
+    if identifier == 'news-isolation':
+        return 'news-isolation.html'
     return 'news/' + identifier.removeprefix('news-') + '.html'
 
 
@@ -152,8 +154,16 @@ def verify_isolation_player(page):
     require(params.get('enablejsapi') == ['1'] and params.get('playsinline') == ['1']
             and params.get('origin') == [BASE.rstrip('/')] and params.get('autoplay', ['0']) == ['0'],
             f'{page.path}: incorrect player configuration')
-    require(f'https://youtu.be/{film[1]}' in page.links and 'class="launch"' in page.markup,
-            f'{page.path}: missing poster or direct watch link')
+    controls = re.findall(r'<button type="button" class="(launch|ends|cue)" data-start="(\d+)"[^>]*>', page.markup)
+    require(len(controls)==31 and controls[:2]==[('launch','0'),('ends','0')]
+            and controls[-1][0]=='ends' and all(k=='cue' for k,_ in controls[2:-1]),
+            f'{page.path}: all 31 player actions must use buttons')
+    times=[int(t) for _,t in controls[1:]]
+    require(times==sorted(set(times)) and times[-1]<3416, f'{page.path}: bad chapter time')
+    require(not re.search(r'<a\b[^>]*data-start=',page.markup) and
+            re.findall(r'<a\b[^>]*href="https://youtu\.be/[^"]+"[^>]*>',page.markup)==
+            [f'<a id="watch-external" hidden href="https://youtu.be/{film[1]}" target="_blank" rel="noopener">'],
+            f'{page.path}: only explicit external watch may leave the page')
 
 
 def verify_category_nav(page, prefix, active=None):
@@ -180,18 +190,21 @@ def verify_rd_flash(home, articles, prefix, lang):
     if 'portal-v19.css' in home.markup:
         # Permanent editorial rule: latest development leads, even when general news is newer.
         news=next((a for a in articles if a['category']=='news'),None)
-        expected=[article for article in (latest,news) if article is not None]
+        isolation=next(a for a in articles if a['category']=='isolation')
+        expected=[article for article in (latest,isolation,news) if article is not None]
         links=re.findall(r'<a\b([^>]*)>(.*?)</a>',flash,re.S)
         require(len(links)==len(expected),f'{home.path}: wrong number of rotating updates')
         require(flash.count('data-announcement-prev')==1 and flash.count('data-announcement-next')==1, f'{home.path}: missing/duplicate manual controls')
         for index,((attrs,body),article) in enumerate(zip(links,expected)):
             dest=BASE+prefix+detail_path(article['id'])
-            require(re.findall(r'\bhref="([^"]+)"',attrs)==[dest] and 'data-announcement-item' in attrs, f'{home.path}: announcement order must prioritize latest R&D, then latest general news')
+            require(re.findall(r'\bhref="([^"]+)"',attrs)==[dest] and 'data-announcement-item' in attrs, f'{home.path}: announcement order must prioritize R&D, followed by isolation and news')
             require(bool(re.search(r'\s hidden(?:\s|$)',attrs,re.X)) == (index>0),f'{home.path}: wrong initial announcement visibility')
             require(re.findall(r'<time datetime="([^"]+)"',body)==article['dates'],f'{home.path}: announcement date mismatch')
             title=re.search(r'<span class="rd-flash-title">(.*?) <span aria-hidden="true">↗</span></span>',body,re.S)
             require(title is not None and normal(html.unescape(title.group(1)))==normal(article['headline']),f'{home.path}: announcement headline mismatch')
             label=('研发快讯' if lang=='zh-CN' else 'R&D update') if article['category']=='development' else ('新闻' if lang=='zh-CN' else 'News')
+            if article['category']=='isolation':
+                label='隔离测试' if lang=='zh-CN' else 'Isolation Tests'
             require(f'<strong class="rd-flash-label">{html.escape(label)}</strong>' in body or f'<strong class="rd-flash-label">{label}</strong>' in body,f'{home.path}: wrong announcement category label')
         print(f'{lang}: R&D-first announcement strip verified ({len(expected)} updates)')
         return
@@ -287,7 +300,9 @@ def verify(root):
         require(len(ids) == len(set(ids)), f'{archive.path}: duplicate news IDs')
         require([d for _, d in records] == sorted((d for _, d in records), reverse=True),
                 f'{archive.path}: news must be ordered newest first')
-        require(all(a['category'] in CATEGORIES for a in articles), f'{archive.path}: missing or invalid category')
+        require([a['id'] for a in articles if a['category']=='isolation']==['news-isolation'],
+                f'{archive.path}: isolation test missing or duplicated')
+        require(all(a['category'] in (*CATEGORIES,'isolation') for a in articles), f'{archive.path}: missing or invalid category')
         bilingual_records.append([(identifier, d, a['category']) for a, (identifier, d) in zip(articles, records)])
         category_pages=[]
         for category, path in CATEGORIES.items():
@@ -317,7 +332,7 @@ def verify(root):
         modern='portal-v19.css' in home.markup
         if modern:
             expected=[articles[0]]
-            for category in ('development','news'):
+            for category in ('development','news','isolation'):
                 article=next((a for a in articles if a['category']==category),None)
                 if article is not None and article not in expected:
                     expected.append(article)
@@ -343,7 +358,7 @@ def verify(root):
         require(BASE + prefix + detail_path(ids[0]) in home.articles[0]['links'],
                 f'{home.path}: latest preview missing detail link')
 
-        expected_files = {detail_path(i) for i in ids}
+        expected_files = {detail_path(i) for i in ids if i!='news-isolation'}
         actual_files = {p.relative_to(root / prefix).as_posix()
                         for p in (root / prefix / 'news').rglob('*.html')}
         require(actual_files == expected_files,
@@ -352,10 +367,20 @@ def verify(root):
         for article, (identifier, published) in zip(articles, records):
             path = detail_path(identifier)
             url = BASE + prefix + path
-            expected_news_urls.add(url)
+            if article['category']!='isolation':
+                expected_news_urls.add(url)
             require(url in article['links'], f'{archive.path}: missing article link: {identifier}')
             require(url in locations, f'sitemap: missing article URL: {url}')
             require(set(alternates[url])=={'en','zh-CN'} and lastmods[url]>=published,f'sitemap: article date or bilingual link mismatch: {url}')
+            if article['category']=='isolation':
+                require(path=='news-isolation.html' and normal(article['headline']) in isolation.markup and
+                        normal(article['lead']) in isolation.markup and not article['progress_summary'] and
+                        published.replace('-','.') in isolation.markup, f'{url}: inconsistent isolation record')
+                for page in (archive,home):
+                    card=next(a for a in page.articles if a['id']==identifier)
+                    require(url in card['links'] and any(link.endswith('/report.html') and link in isolation.links for link in card['links']),
+                            f'{page.path}: missing isolation film or report')
+                continue
             detail = Page(root / prefix / path)
             details.append((detail, url))
             schema = page_metadata(detail, prefix, path, lang, 'NewsArticle')
