@@ -8,7 +8,7 @@ import sys
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 from xml.etree import ElementTree
 
 BASE = 'https://carocean.github.io/'
@@ -141,6 +141,21 @@ def verify_news_styles(page):
     require(any(h and urlsplit(h).path.endswith('/news-progress-v7.css') or h == 'news-progress-v7.css' for h in page.stylesheets),
             f'{page.path}: current versioned news stylesheet missing')
 
+def verify_isolation_player(page):
+    film = re.search(r'data-film="([\w-]+)"', page.markup)
+    sources = re.findall(r'<iframe\b[^>]*\bid="isolation-video"[^>]*\bsrc="([^"]+)"', page.markup)
+    require(film and len(sources) == 1, f'{page.path}: expected one preloaded isolation player')
+    source = urlsplit(html.unescape(sources[0]))
+    params = parse_qs(source.query)
+    require(source.netloc == 'www.youtube-nocookie.com' and source.scheme == 'https'
+            and source.path == '/embed/' + film[1], f'{page.path}: wrong preloaded film')
+    require(params.get('enablejsapi') == ['1'] and params.get('playsinline') == ['1']
+            and params.get('origin') == [BASE.rstrip('/')] and params.get('autoplay', ['0']) == ['0'],
+            f'{page.path}: incorrect player configuration')
+    require(f'https://youtu.be/{film[1]}' in page.links and 'class="launch"' in page.markup,
+            f'{page.path}: missing poster or direct watch link')
+
+
 def verify_category_nav(page, prefix, active=None):
     nav=re.search(r'<div class="news-category-nav"[^>]*>(.*?)</div>',page.markup,re.S)
     require(nav is not None, f'{page.path}: category navigation missing')
@@ -251,6 +266,7 @@ def verify(root):
         isolation = Page(root / prefix / 'news-isolation.html')
         page_metadata(isolation, prefix, 'news-isolation.html', lang, 'WebPage')
         verify_category_nav(isolation, prefix, 'news-isolation.html')
+        verify_isolation_player(isolation)
         require(BASE+prefix+'news-isolation.html' in locations, 'Isolation tests missing from sitemap')
         require('data-film="' in isolation.markup and 'class="cue"' in isolation.markup,
                 'Isolation test player or test navigation missing')
